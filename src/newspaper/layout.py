@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
+from reportlab.lib.colors import Color
 from reportlab.lib.styles import StyleSheet1
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Flowable, Frame
@@ -184,7 +185,7 @@ def render_page(
     styles: StyleSheet1,
     fonts: Fonts,
     project_root: Path,
-    spot: object | None = None,
+    spot: Color | None = None,
 ) -> PageRender:
     """Draw furniture and flow all content for a single page."""
     cols = page.columns or config.columns_default

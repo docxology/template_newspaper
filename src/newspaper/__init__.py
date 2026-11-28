@@ -27,13 +27,13 @@ from .content import Edition, load_edition
 from .engine import RenderResult, build_and_render, render_edition
 
 __all__ = [
-    "NewspaperConfig",
-    "load_newspaper_config",
     "Edition",
-    "load_edition",
+    "NewspaperConfig",
     "RenderResult",
-    "render_edition",
     "build_and_render",
+    "load_edition",
+    "load_newspaper_config",
+    "render_edition",
 ]
 
 __version__ = "1.0.2"

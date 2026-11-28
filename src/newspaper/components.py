@@ -164,9 +164,8 @@ def figure_flowables(fig: Figure, width: float, styles: StyleSheet1, project_roo
             img.drawWidth = width
             img.drawHeight = float(img.imageHeight) * scale
             out.append(img)
-        except (
-            Exception
-        ):  # pragma: no cover - corrupt image  # noqa: BLE001 - defensive: corrupt/unreadable asset, skip gracefully
+        # Corrupt or unreadable images use the same placeholder as missing files.
+        except Exception:  # pragma: no cover - corrupt image  # noqa: BLE001
             resolved = None
     if resolved is None:
         placeholder = Table([[Paragraph("photo", styles["Caption"])]], colWidths=[width], rowHeights=[fig.height])
@@ -497,11 +496,11 @@ def ad_flowables(ad: Ad, styles: StyleSheet1, fonts: Fonts, *, width: float, pro
 
 
 __all__ = [
-    "hairline",
-    "pull_quote",
-    "figure_flowables",
-    "story_flowables",
+    "ad_flowables",
     "box_flowables",
     "classified_flowables",
-    "ad_flowables",
+    "figure_flowables",
+    "hairline",
+    "pull_quote",
+    "story_flowables",
 ]

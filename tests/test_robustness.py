@@ -11,10 +11,19 @@ import pytest
 
 from newspaper.components import _esc, ad_flowables
 from newspaper.config import NewspaperConfig
-from newspaper.content import Ad, Block, Box, Edition, Figure, Page, Story, _parse_block, _parse_figure
+from newspaper.content import (
+    Ad,
+    Block,
+    Box,
+    Edition,
+    Figure,
+    Page,
+    Story,
+    _parse_block,
+    _parse_figure,
+)
 from newspaper.engine import render_edition
 from newspaper.typography import build_stylesheet, register_fonts
-
 
 # --- C1: over-tall boxes are detected, not silently shrunk -------------------
 

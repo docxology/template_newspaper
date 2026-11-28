@@ -10,7 +10,8 @@ top-level [`AGENTS.md`](../AGENTS.md).)
 2. **Verify visually.** After any layout or content change, render and *look*:
    `python scripts/10_generate_figures.py && python scripts/20_render_newspaper.py`
    then `pdftoppm -png -r 100 output/pdf/the-triplicate.pdf /tmp/p` and inspect.
-3. **Keep the gates green.** `pytest`, `mypy src/newspaper`, `ruff check`.
+3. **Keep the gates green.** Run pytest, mypy, and Ruff using the
+   [commands in the quickstart](quickstart.md#run-the-native-checks).
 4. **Update the docs** when behavior or the content schema changes.
 
 ## Never

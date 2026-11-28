@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _bootstrap import get_logger, project_root, setup_paths  # noqa: E402
+from _bootstrap import get_logger, project_root, setup_paths
 
 setup_paths()
 logger = get_logger("newspaper.preflight")
@@ -26,7 +26,7 @@ def main() -> int:
         import PIL  # noqa: F401
         import reportlab  # noqa: F401
         import yaml  # noqa: F401
-    except Exception as exc:  # pragma: no cover - environment failure
+    except Exception as exc:  # pragma: no cover - package initialization failure  # noqa: BLE001
         logger.error("Missing rendering dependency: %s", exc)
         return 1
 
@@ -42,7 +42,7 @@ def main() -> int:
 
         edition = load_edition(content_dir)
         load_newspaper_config(content_dir)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - report loader failures as a preflight error
         logger.error("Edition failed to load/validate: %s", exc)
         return 1
 

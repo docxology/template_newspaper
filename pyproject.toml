@@ -7,7 +7,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "template_newspaper"
-version = "1.0.2"
+version = "1.0.3"
 license = {text = "MIT"}
 description = "Data-driven large-format newspaper layout engine (ReportLab) that renders a 12-page US-tabloid edition (broadsheet optional) — 'The Triplicate' of Crescent City, CA — from structured YAML content."
 authors = [{name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"}]

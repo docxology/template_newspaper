@@ -1,3 +1,7 @@
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-0-start-->
+```
+
 # Abstract
 
 We present `template_newspaper`, a pure-Python engine that renders a complete
@@ -15,11 +19,19 @@ that split paragraphs across columns automatically. The project obeys the
 research-template monorepo contract and is discovered and executed by the same
 orchestration pipeline as its code- and prose-focused siblings.
 
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-0-end-->
+```
+
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-1-start-->
+```
 
 # Introduction
 
@@ -46,8 +58,13 @@ different paper — a school gazette, a conference daily, a neighborhood
 broadsheet — is an edit to the data, not the code.
 
 The remainder of this manuscript describes the engine's architecture
-(Section 2), its typography and figure generation (Section 3), and how the
-artifact is produced and verified reproducibly (Section 4).
+([@sec:engine-architecture]), its typography and figure generation
+([@sec:typography-and-figures]), and how the artifact is produced and verified
+reproducibly ([@sec:reproducibility]).
+
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-1-end-->
+```
 
 
 
@@ -55,7 +72,11 @@ artifact is produced and verified reproducibly (Section 4).
 
 
 
-# Engine Architecture
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-2-start-->
+```
+
+# Engine Architecture {#sec:engine-architecture}
 
 The engine is nine small modules, each with one responsibility.
 
@@ -73,10 +94,11 @@ raises an error naming the offending value and the allowed set.
 `config` is the strict render configuration (trim size, default column count,
 rail width, gutter), validated the same way.
 
-`typography` owns every font name: it registers the Didot display, Georgia text
-and Helvetica label faces (with a base-14 fall-back when the system lacks them)
-and builds the paragraph stylesheet that the rest of the engine draws from
-through named `Fonts` roles.
+`typography` owns every font name and builds the paragraph stylesheet. The
+rest of the engine refers to faces through named `Fonts` roles. The module
+tries macOS candidates by role, then Matplotlib's packaged STIXGeneral faces
+for body text. ReportLab's Base-14 Times and Helvetica provide the final
+fallbacks.
 
 `figures` is the only module that *generates* imagery: the halftone harbour,
 lighthouse and redwood engravings (Pillow), the weather, tide and crab-landings
@@ -122,9 +144,13 @@ and covered end-to-end by the test suite:
 4. **Emit** — `engine` registers fonts, renders each page to the canvas, and
    writes the PDF alongside a machine-readable render report.
 
-Every step is pure-data-in, artifact-out and seeded deterministically, so the
-same edition manifest always yields a byte-identical paper — the reproducibility
-contract verified in `tests/` and described in `04_reproducibility.md`.
+The edition build is deterministic for the same inputs, fonts, and
+dependency versions. The engine tests compare separate renders for byte
+equality, as described in `04_reproducibility.md`.
+
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-2-end-->
+```
 
 
 
@@ -132,17 +158,24 @@ contract verified in `tests/` and described in `04_reproducibility.md`.
 
 
 
-# Typography and Figures
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-3-start-->
+```
 
-A newspaper's voice is its type. The engine registers, when present, the elegant
-text faces a real paper would license — Didot for the nameplate and display
-headlines, Georgia for body text, and a grotesque sans for kickers and labels —
-and falls back to ReportLab's always-available base-14 fonts when a face is
-missing. Registration is best-effort and never fatal: a checkout on a machine
-without the macOS supplemental fonts still renders a structurally identical
-paper in Times and Helvetica. Only the typography module names a font; every
-other module refers to three logical roles (display, body, sans, and their bold
-and italic variants), so a change of typeface touches one file.
+# Typography and Figures {#sec:typography-and-figures}
+
+A newspaper's voice is its type. For the regular display face the engine tries
+Didot, Baskerville, then Hoefler Text. Didot is the macOS choice for bold
+display. Georgia supplies the body variants when available, and Arial supplies
+sans kickers and labels. When a Georgia face cannot be registered, the engine
+tries the corresponding STIXGeneral face packaged with Matplotlib. The final
+fallbacks are ReportLab's Base-14 Times for display and body and Helvetica for
+sans labels. Font metrics can change line breaks.
+
+Only the typography module names a font. The rest of the engine uses `Fonts`
+roles such as the bold and italic body variants, so a change of typeface touches
+one file. The A12 colophon names the display and body families selected for the
+PDF.
 
 A subtle lesson is recorded in the code: the bold weight inside a `.ttc` font
 collection is at a face-specific subfont index. Didot's collection orders its
@@ -159,24 +192,32 @@ bar chart — are rendered with Matplotlib in black and gray with serif labels, 
 they sit naturally beside the type rather than fighting it. A missing image file
 degrades to a clearly labelled placeholder, never a crash.
 
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-3-end-->
+```
+
 
 
 ---
 
 
 
-# Reproducibility
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-4-start-->
+```
+
+# Reproducibility {#sec:reproducibility}
 
 The artifact is produced by a deterministic, three-step chain that the
 repository pipeline runs as Stage-02 analysis scripts, in lexicographic order:
 `00_preflight.py` confirms the dependencies import and the edition loads and
 validates; `10_generate_figures.py` writes the halftone scenes and charts to
-`../figures/`; and `20_render_newspaper.py` renders the twelve pages to
+`output/figures/`; and `20_render_newspaper.py` renders the twelve pages to
 `output/pdf/the-triplicate.pdf` and emits a machine-readable render report
 (`output/data/render_report.json`) plus a human summary. The render is
 deterministic — the canvas is opened in ReportLab's `invariant` mode and the
-figures are drawn from fixed procedural recipes — so the same content yields the
-same bytes.
+figures are drawn from fixed procedural recipes. Byte-for-byte comparison uses
+the same content, fonts, and dependency versions.
 
 Correctness is established two ways. A `pytest` suite exercises the pure logic
 (geometry, configuration, content loaders, typography, figure generation) and
@@ -185,18 +226,25 @@ exactly twelve pages at the correct trim with no over-set page. Because the
 remaining correctness of a *layout* is visual, the development loop rasterizes
 each page and inspects it; the project's agent guidance makes that visual check
 mandatory after any layout change. The engine is type-checked with mypy and
-linted with ruff, and the test suite reports roughly ninety-nine percent line
-coverage.
+linted with ruff, and the test suite enforces a ninety-percent coverage floor.
 
 Every quantitative claim in this project — the page count, the trim dimensions,
 the figure count — is recorded in `data/claim_ledger.yaml` against the artifact
 that substantiates it, so a reviewer can trace each number to its source.
+
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-4-end-->
+```
 
 
 
 ---
 
 
+
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-5-start-->
+```
 
 # References
 
@@ -210,3 +258,7 @@ The bibliography is maintained in `references.bib`. Key sources:
   for accessible, here monochrome, figure palettes [@wong2011].
 - García, M. *Contemporary Newspaper Design.* Grid, modular layout and the
   rail/well distinction [@garcia].
+
+```{=html}
+<!--template-web-source-67d02c60207364a13e6aa06852e314216fa39f41fafd1e71745bd90bc2bd689f-5-end-->
+```

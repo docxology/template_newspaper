@@ -36,4 +36,4 @@ __all__ = [
     "render_edition",
 ]
 
-__version__ = "1.0.2"
+__version__ = "1.0.3"

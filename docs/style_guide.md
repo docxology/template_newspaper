@@ -13,9 +13,13 @@
 
 ## Typography (the paper's look)
 
-- **Display:** Didot (nameplate, headlines) — high-contrast didone.
-- **Text:** Georgia — a screen-and-print serif with a generous x-height.
-- **Labels:** Helvetica/Arial — kickers, folios, captions, table heads.
+- **Regular display** tries Didot, Baskerville, then Hoefler Text before
+  `Times-Roman`. Bold tries Didot before `Times-Bold`.
+- **Body text** uses Georgia. Each face (regular, bold, italic, bold italic) falls back
+  first to its STIXGeneral counterpart from Matplotlib, then to the matching
+  Base-14 Times face.
+- **Sans labels** use Arial for kickers and folios. Helvetica and
+  Helvetica-Bold are the regular and bold fallbacks.
 - Headlines never hyphenate (`splitLongWords=0`); body justifies with
   hyphenation on.
 - Ink is a near-black gray (newsprint), not pure black; rules are hairlines.

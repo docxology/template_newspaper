@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+from shutil import which
+from subprocess import run
 
 from newspaper.config import NewspaperConfig
 from newspaper.content import Block, Box, Edition, Figure, Page, Story
 from newspaper.engine import RenderResult, build_and_render, render_edition
+from newspaper.typography import register_fonts
 
 
 def _read_pdf_page_count(path: Path) -> int:
@@ -14,6 +17,17 @@ def _read_pdf_page_count(path: Path) -> int:
     data = path.read_bytes()
     assert data.startswith(b"%PDF-"), "not a PDF"
     return data.count(b"/Type /Page") - data.count(b"/Type /Pages")
+
+
+def _read_pdf_page_text(pdftotext: str, path: Path, page: int) -> str:
+    number = str(page)
+    result = run(
+        [pdftotext, "-f", number, "-l", number, str(path), "-"],
+        capture_output=True,
+        check=True,
+        encoding="utf-8",
+    )
+    return " ".join(result.stdout.split())
 
 
 def test_render_real_edition(project_root, tmp_path) -> None:
@@ -35,6 +49,13 @@ def test_render_real_edition(project_root, tmp_path) -> None:
     assert all(page["issues"] == [] for page in audit.values())
     assert _read_pdf_page_count(out) == 12
     assert out.stat().st_size > 50_000  # a real 12-page paper is not trivially small
+    if pdftotext := which("pdftotext"):
+        opinion = _read_pdf_page_text(pdftotext, out, 5)
+        almanac = _read_pdf_page_text(pdftotext, out, 12)
+        assert "Tōhoku" in opinion
+        assert "Tōhoku" in almanac
+        label = register_fonts().resolve_colophon("{{display_font}} for display and {{body_font}} for text")
+        assert label in almanac
 
 
 def test_render_edition_accepts_str_output_path(project_root, tmp_path) -> None:
@@ -51,9 +72,7 @@ def test_render_edition_accepts_str_output_path(project_root, tmp_path) -> None:
 
 
 def test_render_with_base14_fallback_fonts_still_fits(project_root, tmp_path) -> None:
-    """Cross-platform guarantee (no mocks): rendering with the base-14 fallback
-    Fonts (what a machine lacking the macOS faces resolves to) still produces a
-    12-page paper with no over-set — the 'structurally identical' claim, tested."""
+    """The last-resort base-14 faces still produce a 12-page paper that fits."""
     from newspaper.config import load_newspaper_config
     from newspaper.content import load_edition
     from newspaper.typography import Fonts
@@ -74,6 +93,9 @@ def test_render_with_base14_fallback_fonts_still_fits(project_root, tmp_path) ->
     result = render_edition(edition, config, project_root=project_root, output_path=out, fonts=base14)
     assert result.page_count == 12
     assert result.all_pages_fit, f"base-14 render over-set: {result.oversets}"
+    if pdftotext := which("pdftotext"):
+        almanac = _read_pdf_page_text(pdftotext, out, 12)
+        assert "Times-Roman for display and Times-Roman for text" in almanac
 
 
 def test_build_and_render_default_path(project_root, tmp_path) -> None:

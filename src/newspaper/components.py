@@ -351,7 +351,8 @@ def box_flowables(box: Box, styles: StyleSheet1, fonts: Fonts, *, width: float) 
                 inner.append(Spacer(1, 2))
     else:  # generic
         for blk in box.body:
-            inner.append(Paragraph(_esc(blk.text), styles["BoxBody"]))
+            text = fonts.resolve_colophon(_esc(blk.text))
+            inner.append(Paragraph(text, styles["BoxBody"]))
         for item in box.items:
             inner.append(Paragraph(_esc(item), styles["BoxBody"]))
 

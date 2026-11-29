@@ -7,5 +7,7 @@
 - Small, single-purpose functions; docstrings explain *why*.
 - No font name outside `typography.py`; no copy/strings of edition content in
   any module.
-- Defensive rendering: missing font → base-14; missing image → placeholder.
+- For defensive rendering, try the macOS font candidates first, then Matplotlib's
+  packaged STIXGeneral for body faces, then the Base-14 face for the role.
+  Missing images use a placeholder.
 - Keep `geometry`/`content`/`config` free of ReportLab imports.

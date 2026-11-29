@@ -31,9 +31,12 @@ The image path didn't resolve (relative to the project root). Run
 intentional placeholders, never crashes.
 
 ### Fonts differ on another machine
-Expected. Didot/Georgia are macOS supplemental fonts; on machines without them
-the engine falls back to Times/Helvetica. Metrics can change line breaks,
-so inspect the raster pages in the target environment.
+The engine prefers its macOS font candidates. When a Georgia face cannot be
+registered, the corresponding STIXGeneral face from Matplotlib is tried next.
+The final fallbacks are Base-14 Times for display and body and Helvetica for
+sans labels. The A12 colophon names the selected display and text families.
+Font metrics can change line breaks, so inspect the raster pages in the
+target environment.
 
 ### `discover_projects` doesn't list the project
 It requires `src/` (with `.py` files) and `tests/`. Confirm both exist and that

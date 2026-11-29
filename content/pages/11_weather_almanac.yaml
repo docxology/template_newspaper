@@ -96,4 +96,4 @@ main:
   - box: generic
     title: "Colophon"
     body:
-      - "<b>The Triplicate</b> is set in Didot for display and Georgia for text, and is produced entirely from structured data by an open layout engine. Founded 1879; named for the three copies struck from its first press run. This is a template edition — names and events are illustrative."
+      - "<b>The Triplicate</b> is set in {{display_font}} for display and {{body_font}} for text, and is produced entirely from structured data by an open layout engine. Founded 1879; named for the three copies struck from its first press run. This is a template edition — names and events are illustrative."

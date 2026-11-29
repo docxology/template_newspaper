@@ -32,14 +32,19 @@ keeps a capability blocked rather than silently promoting it.
 
 - Keep README and docs clear that the newspaper PDF is produced by project scripts, while the manuscript PDF is produced by the monorepo renderer.
 - Link any new content schema fields from `docs/syntax_guide.md` and the README quick-start.
-- The platform-dependent `typography.py` `register_fonts()` fallback arc is documented in the README, architecture, and testing guide; its base-14 branch remains uncovered under the no-mocks policy.
+- Keep the typography guidance aligned with `register_fonts()`, including
+  the packaged body fallback and the final Base-14 choices.
 
 ## Current test and validator contract
 
 - Documentation-only README numbers are excluded from empirical claims, and
   `infrastructure.core.pipeline.artifacts.snapshot_current_artifact_manifest`
   is the stable single-stage refresh path.
-- Keep the platform-only `typography.py` fallback branch documented rather than mock-covered; revisit only if the no-mocks policy or the CI font matrix changes.
+- Keep the no-mocks typography checks tied to the fonts installed for each run.
+  Locked Linux tests exercise the packaged STIXGeneral body path and Base-14
+  display and sans faces. An explicit Base-14 specimen test exercises layout
+  with those faces. Successful Georgia registration and the missing-Matplotlib
+  return were outside the locked Linux run's coverage.
 
 ## Minor upcoming
 

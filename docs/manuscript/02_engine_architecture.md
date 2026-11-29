@@ -16,10 +16,11 @@ raises an error naming the offending value and the allowed set.
 `config` is the strict render configuration (trim size, default column count,
 rail width, gutter), validated the same way.
 
-`typography` owns every font name: it registers the Didot display, Georgia text
-and Helvetica label faces (with a base-14 fall-back when the system lacks them)
-and builds the paragraph stylesheet that the rest of the engine draws from
-through named `Fonts` roles.
+`typography` owns every font name and builds the paragraph stylesheet. The
+rest of the engine refers to faces through named `Fonts` roles. The module
+tries macOS candidates by role, then Matplotlib's packaged STIXGeneral faces
+for body text. ReportLab's Base-14 Times and Helvetica provide the final
+fallbacks.
 
 `figures` is the only module that *generates* imagery: the halftone harbour,
 lighthouse and redwood engravings (Pillow), the weather, tide and crab-landings

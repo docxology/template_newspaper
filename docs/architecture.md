@@ -64,5 +64,6 @@ a warning: it means a reader would lose copy.
 
 Pure Python, no system pre-press dependencies (unlike WeasyPrint's pango/cairo),
 and exact control of frames and vector rules — the precise primitives a column
-grid needs. Fonts are registered best-effort with a base-14 fallback so the same
-code renders on any machine.
+grid needs. Typography tries the macOS candidates for each role. For body
+faces it next tries the matching STIXGeneral font from Matplotlib. ReportLab's
+Base-14 Times and Helvetica provide the final fallbacks.

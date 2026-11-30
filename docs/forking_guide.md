@@ -27,19 +27,16 @@ any count.
 
 ## 3. Bring your own art
 
-Drop images in `output/figures/` and point a story/figure `path` at them, or
-extend `src/newspaper/figures.py` with new procedural scenes/charts and add them
-to `generate_all`. Missing images degrade to placeholders, so you can lay out
-first and add art later.
+Store custom artwork in `content/assets/`. Use a path relative to the
+repository root, such as `content/assets/harbor-photo.png`, in a figure
+`path` or an ad `graphic` field. Commit the source images with the edition
+before using the [detached manuscript build](quickstart.md#render-the-descriptive-manuscript),
+which moves the previous `output/` directory aside.
 
-The shipped art is **procedural** (Pillow halftone scenes — harbor, lighthouse,
-redwoods, lily fields, baseball, crab boat — plus Matplotlib charts), which is
-deterministic and needs no API. To use **AI-generated** photos or engravings
-instead, generate them with the `/art` skill (requires an image-model API key —
-`GOOGLE_API_KEY` / `OPENAI_API_KEY` / Flux), save them under `output/figures/`
-(the configured `figures_dir`, where the generators also write), and point the
-figure `path` at them. `_resolve_image_path` resolves any path relative to the
-project root, so the engine treats a custom image identically to a generated one.
+The shipped art uses deterministic Pillow halftones and Matplotlib charts.
+For new procedural scenes or charts, extend `generate_all` in
+[`src/newspaper/figures.py`](../src/newspaper/figures.py). The generator
+writes to the configured `figures_dir`. Missing images render as placeholders.
 
 ## 4. Tune the look (optional)
 
@@ -54,10 +51,17 @@ project root, so the engine treats a custom image identically to a generated one
 
 ## 5. Render and verify
 
+From the repository root, follow the
+[quickstart build steps](quickstart.md#build-the-specimen-edition) to install
+the locked dependencies, run preflight, generate the figures, and render.
+
+With Poppler installed, set `basename` to `render.output_basename` in
+[`content/edition.yaml`](../content/edition.yaml) and inspect every raster page.
+
 ```bash
-python scripts/10_generate_figures.py
-python scripts/20_render_newspaper.py
-pdftoppm -png -r 100 output/pdf/<your-basename>.pdf /tmp/p   # then look
+basename=the-triplicate
+preview=$(mktemp -d)
+pdftoppm -png -r 100 "output/pdf/$basename.pdf" "$preview/page"
 ```
 
 ## Common adaptations

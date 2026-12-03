@@ -1,7 +1,10 @@
 # tests/
 
+After the [locked setup](../quickstart.md#build-the-specimen-edition), run
+the native coverage gate from the repository root.
+
 ```bash
-uv run pytest --cov=src --cov-fail-under=90
+uv run --no-sync pytest --cov=src --cov-fail-under=90
 ```
 
 | File | Covers |

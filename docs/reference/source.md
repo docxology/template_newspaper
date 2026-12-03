@@ -16,4 +16,5 @@ dependency order:
 | `engine.py` | top-level render entry point |
 
 Public API: `from newspaper import build_and_render, render_edition,
-load_edition, load_newspaper_config`. See `../docs/architecture.md`.
+load_edition, load_newspaper_config`. See the [architecture guide](../architecture.md)
+and [module inventory](engine_modules.md).

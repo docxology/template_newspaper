@@ -24,8 +24,5 @@ See the project [README](../README.md) for the overview.
 
 ## Contributor references
 
-- [Edition inputs](reference/edition_inputs.md) and [page files](reference/edition_pages.md)
-- [Claim ledger](reference/claim_ledger.md)
-- [Scripts](reference/scripts.md) and [script conventions](reference/script_conventions.md)
-- [Engine source](reference/source.md) and [source style](reference/source_style.md)
-- [Test suite](reference/tests.md) and [test patterns](reference/test_patterns.md)
+[Browse the contributor references](reference/README.md) for edition inputs,
+engine modules, script conventions, tests, and the claim ledger.

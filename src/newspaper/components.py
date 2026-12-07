@@ -164,8 +164,8 @@ def figure_flowables(fig: Figure, width: float, styles: StyleSheet1, project_roo
             img.drawWidth = width
             img.drawHeight = float(img.imageHeight) * scale
             out.append(img)
-        # Corrupt or unreadable images use the same placeholder as missing files.
-        except Exception:  # pragma: no cover - corrupt image  # noqa: BLE001
+        except (OSError, ValueError):
+            # Decoder and file errors use the documented missing-photo fallback.
             resolved = None
     if resolved is None:
         placeholder = Table([[Paragraph("photo", styles["Caption"])]], colWidths=[width], rowHeights=[fig.height])
@@ -198,7 +198,7 @@ _HEADLINE_BY_LEVEL = {
 }
 
 
-def _body_flowables(story: Story, styles: StyleSheet1, fonts: Fonts) -> list[Flowable]:
+def _body_flowables(story: Story, styles: StyleSheet1, fonts: Fonts, *, measure: float) -> list[Flowable]:
     out: list[Flowable] = []
     first_para_done = False
     for block in story.body:
@@ -215,6 +215,23 @@ def _body_flowables(story: Story, styles: StyleSheet1, fonts: Fonts) -> list[Flo
                 first_para_done = True
             else:
                 out.append(Paragraph(_esc(block.text), styles["Body"]))
+    # Each body block above emits one flowable. Group from the end so earlier
+    # block indexes remain valid, including consecutive subheadings. The real
+    # column frames do not apply DocTemplate keepWithNext rules.
+    for index in range(len(out) - 2, -1, -1):
+        if story.body[index].kind == "subhead":
+            opening = Table([[out[index : index + 2]]], colWidths=[measure])
+            opening.setStyle(
+                TableStyle(
+                    [
+                        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                        ("TOPPADDING", (0, 0), (-1, -1), 0),
+                        ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                    ]
+                )
+            )
+            out[index : index + 2] = [opening]
     return out
 
 
@@ -246,7 +263,24 @@ def story_flowables(
     if story.byline:
         out.append(Paragraph(html.escape(story.byline), styles["Byline"]))
         out.append(hairline(0.4, MUTED, space_before=1, space_after=3))
-    out.extend(_body_flowables(story, styles, fonts))
+    body = _body_flowables(story, styles, fonts, measure=measure)
+    if include_headline and body:
+        # Frame.addFromList does not apply DocTemplate keepWithNext rules.
+        # One unsplittable row moves the heading and opening paragraph together.
+        opening = Table([[out + body[:1]]], colWidths=[measure])
+        opening.setStyle(
+            TableStyle(
+                [
+                    ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                    ("TOPPADDING", (0, 0), (-1, -1), 0),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+                ]
+            )
+        )
+        out = [opening, *body[1:]]
+    else:
+        out.extend(body)
     if story.jump:
         out.append(Paragraph(f"<i>{_esc(story.jump)}</i>", styles["Bio"]))
     out.append(Spacer(1, 7))
@@ -351,8 +385,7 @@ def box_flowables(box: Box, styles: StyleSheet1, fonts: Fonts, *, width: float) 
                 inner.append(Spacer(1, 2))
     else:  # generic
         for blk in box.body:
-            text = fonts.resolve_colophon(_esc(blk.text))
-            inner.append(Paragraph(text, styles["BoxBody"]))
+            inner.append(Paragraph(_esc(blk.text), styles["BoxBody"]))
         for item in box.items:
             inner.append(Paragraph(_esc(item), styles["BoxBody"]))
 
@@ -497,11 +530,11 @@ def ad_flowables(ad: Ad, styles: StyleSheet1, fonts: Fonts, *, width: float, pro
 
 
 __all__ = [
-    "ad_flowables",
-    "box_flowables",
-    "classified_flowables",
-    "figure_flowables",
     "hairline",
     "pull_quote",
+    "figure_flowables",
     "story_flowables",
+    "box_flowables",
+    "classified_flowables",
+    "ad_flowables",
 ]

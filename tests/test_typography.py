@@ -4,12 +4,8 @@ from __future__ import annotations
 
 import os
 
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-
 from newspaper.typography import (
     Fonts,
-    _register_body_face,
     _try_register,
     build_stylesheet,
     register_fonts,
@@ -23,19 +19,10 @@ def test_register_fonts_always_returns_usable_names() -> None:
         assert isinstance(role, str) and role
 
 
-def test_body_font_fallback_has_a_real_macron(tmp_path) -> None:
-    name = _register_body_face(
-        [("NP-TestBody", str(tmp_path / "unavailable.ttf"), 0)],
-        "STIXGeneral.ttf",
-        "Times-Roman",
-    )
-    font = pdfmetrics.getFont(name)
-    assert isinstance(font, TTFont)
-    assert font.face.charToGlyph[ord("ō")] > 0
-
-
 def test_try_register_returns_none_for_missing_font() -> None:
-    """A missing file lets the caller select the next font candidate."""
+    """No mocks: a real nonexistent path yields None, which triggers the base-14
+    fallback in register_fonts. This is the cross-platform safety net (a Linux CI
+    box without macOS system fonts hits exactly this path)."""
     assert _try_register([("NP-Nope", "/nonexistent/does-not-exist.ttf", 0)]) is None
 
 

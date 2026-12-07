@@ -5,22 +5,18 @@ edition's *content* and its *production settings* travel together. The loader is
 **strict**: an unknown key under ``render`` raises ``ValueError`` quoting both
 the offending key and the allowed set. This is the same single-source-of-truth
 validator contract the sibling ``template_prose_project`` uses, and the tests
-assert on substrings of these messages. Invalid mapping shapes also raise
-``ValueError`` so callers can handle schema failures together.
+assert on substrings of these messages.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import yaml
 
 from .geometry import INCH, PageGeometry
-
-if TYPE_CHECKING:
-    from reportlab.lib.colors import Color
 
 _KNOWN_RENDER_KEYS: frozenset[str] = frozenset(
     {
@@ -88,11 +84,11 @@ class NewspaperConfig:
         return self.rail_inches * INCH
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> NewspaperConfig:
+    def from_dict(cls, data: dict[str, Any]) -> "NewspaperConfig":
         """Process from dict."""
         render = data.get("render") or {}
         if not isinstance(render, dict):
-            raise ValueError("'render' section must be a mapping")  # noqa: TRY004
+            raise ValueError("'render' section must be a mapping")
         unknown = sorted(set(render) - _KNOWN_RENDER_KEYS)
         if unknown:
             raise ValueError(f"Unknown render key(s) in config: {unknown}. Allowed: {sorted(_KNOWN_RENDER_KEYS)}")
@@ -108,14 +104,14 @@ class NewspaperConfig:
             spot_hex=str(render.get("spot_hex", "#9E1B32")),
         )
 
-    def spot(self) -> Color | None:
+    def spot(self) -> object | None:
         """The spot Color when ``spot_color`` is enabled, else ``None``."""
         if not self.spot_color:
             return None
         from reportlab.lib.colors import HexColor
 
         try:
-            color: Color = HexColor(self.spot_hex)
+            color: object = HexColor(self.spot_hex)
             return color
         except Exception:  # noqa: BLE001 - final handler: broad by design so any parse/IO/asset failure falls back gracefully; narrowing would create silent gaps
             return None
@@ -128,7 +124,7 @@ def load_newspaper_config(content_dir: Path | str) -> NewspaperConfig:
         raise FileNotFoundError(f"edition manifest not found: {path}")
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     if not isinstance(data, dict):
-        raise ValueError(f"{path} must be a YAML mapping at the top level")  # noqa: TRY004
+        raise ValueError(f"{path} must be a YAML mapping at the top level")
     return NewspaperConfig.from_dict(data)
 
 

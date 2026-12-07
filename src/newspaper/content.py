@@ -11,8 +11,7 @@ The parser is deliberately forgiving about *shape* (a body block may be a bare
 string or a tagged mapping) but strict about *structure* (an unknown page
 template or a missing required edition field raises ``ValueError`` naming the
 offending value). This mirrors the strict-loader contract used across the
-sibling templates. Invalid container shapes use the same exception as other
-schema errors.
+sibling templates.
 """
 
 from __future__ import annotations
@@ -228,7 +227,7 @@ def _parse_body(raw: Any) -> list[Block]:
     if raw is None:
         return []
     if not isinstance(raw, list):
-        raise ValueError(f"story body must be a list, got {type(raw).__name__}")  # noqa: TRY004
+        raise ValueError(f"story body must be a list, got {type(raw).__name__}")
     return [_parse_block(b) for b in raw]
 
 
@@ -236,7 +235,7 @@ def _parse_figure(raw: Any) -> Figure | None:
     if raw is None:
         return None
     if not isinstance(raw, dict):
-        raise ValueError(f"figure must be a mapping, got {type(raw).__name__}")  # noqa: TRY004
+        raise ValueError(f"figure must be a mapping, got {type(raw).__name__}")
     if "path" not in raw:
         raise ValueError(f"figure requires a 'path' field; got keys {sorted(raw)}")
     try:
@@ -253,7 +252,7 @@ def _parse_figure(raw: Any) -> Figure | None:
 
 def _parse_story(raw: dict[str, Any]) -> Story:
     if not isinstance(raw, dict):
-        raise ValueError(f"story must be a mapping, got {type(raw).__name__}")  # noqa: TRY004
+        raise ValueError(f"story must be a mapping, got {type(raw).__name__}")
     if "headline" not in raw:
         raise ValueError(f"story requires a 'headline' field; got keys {sorted(raw)}")
     return Story(
@@ -272,7 +271,7 @@ def _parse_story(raw: dict[str, Any]) -> Story:
 
 def _parse_box(raw: dict[str, Any]) -> Box:
     if not isinstance(raw, dict):
-        raise ValueError(f"box item must be a mapping, got {type(raw).__name__}")  # noqa: TRY004
+        raise ValueError(f"box item must be a mapping, got {type(raw).__name__}")
     if "box" not in raw:
         raise ValueError(f"box requires a 'box' field; got keys {sorted(raw)}")
 
@@ -288,7 +287,7 @@ def _parse_box(raw: dict[str, Any]) -> Box:
     rows: list[list[str]] = []
     for index, row in enumerate(rows_raw or []):
         if not isinstance(row, list):
-            raise ValueError(f"box row {index} must be a list, got {type(row).__name__}")  # noqa: TRY004
+            raise ValueError(f"box row {index} must be a list, got {type(row).__name__}")
         rows.append([str(cell) for cell in row])
 
     return Box(
@@ -304,7 +303,7 @@ def _parse_box(raw: dict[str, Any]) -> Box:
 
 def _parse_ad(raw: Any) -> Ad:
     if not isinstance(raw, dict):
-        raise ValueError(f"ad must be a mapping, got {type(raw).__name__}")  # noqa: TRY004
+        raise ValueError(f"ad must be a mapping, got {type(raw).__name__}")
     if "sponsor" not in raw:
         raise ValueError(f"ad requires a 'sponsor' field; got keys {sorted(raw)}")
     try:
@@ -329,7 +328,7 @@ def _parse_ad(raw: Any) -> Ad:
 def _parse_item(raw: dict[str, Any]) -> Story | Box | Figure | Ad:
     """Dispatch a main/rail item by its discriminator key."""
     if not isinstance(raw, dict):
-        raise ValueError(f"page item must be a mapping, got {type(raw).__name__}")  # noqa: TRY004
+        raise ValueError(f"page item must be a mapping, got {type(raw).__name__}")
     if "ad" in raw:
         return _parse_ad(raw["ad"])
     if "box" in raw:
@@ -345,7 +344,7 @@ def _parse_item(raw: dict[str, Any]) -> Story | Box | Figure | Ad:
 
 def _parse_page(raw: dict[str, Any]) -> Page:
     if not isinstance(raw, dict):
-        raise ValueError(f"page must be a mapping, got {type(raw).__name__}")  # noqa: TRY004
+        raise ValueError(f"page must be a mapping, got {type(raw).__name__}")
     lead_raw = raw.get("lead")
     if lead_raw is not None and not isinstance(lead_raw, dict):
         raise ValueError(f"page 'lead' must be a mapping, got {type(lead_raw).__name__}")
@@ -361,7 +360,7 @@ def _parse_page(raw: dict[str, Any]) -> Page:
     for item in rail_list:
         parsed = _parse_item(item)
         if isinstance(parsed, Figure):
-            raise ValueError(f"page {raw.get('number')}: figures are not allowed in the rail")  # noqa: TRY004
+            raise ValueError(f"page {raw.get('number')}: figures are not allowed in the rail")
         rail_items.append(parsed)
 
     main_raw = raw.get("main")
@@ -398,7 +397,7 @@ def load_edition(content_dir: Path | str) -> Edition:
 
     manifest = yaml.safe_load(manifest_path.read_text(encoding="utf-8")) or {}
     if not isinstance(manifest, dict):
-        raise ValueError(f"{manifest_path} must be a YAML mapping at the top level")  # noqa: TRY004
+        raise ValueError(f"{manifest_path} must be a YAML mapping at the top level")
 
     masthead = manifest.get("masthead") or {}
     for required in ("nameplate", "city", "state", "date"):
@@ -429,7 +428,7 @@ def load_edition(content_dir: Path | str) -> Edition:
             raise FileNotFoundError(f"page file referenced by manifest not found: {requested_path}")
         raw = yaml.safe_load(page_path.read_text(encoding="utf-8")) or {}
         if not isinstance(raw, dict):
-            raise ValueError(f"{page_path} must be a YAML mapping at the top level")  # noqa: TRY004
+            raise ValueError(f"{page_path} must be a YAML mapping at the top level")
         page = _parse_page(raw)
         if any(existing.number == page.number for existing in pages):
             raise ValueError(f"duplicate page number in manifest: {page.number}")
@@ -452,10 +451,6 @@ def load_edition(content_dir: Path | str) -> Edition:
 
 
 __all__ = [
-    "VALID_AD_BORDERS",
-    "VALID_BOX_KINDS",
-    "VALID_LEVELS",
-    "VALID_TEMPLATES",
     "Ad",
     "Block",
     "Box",
@@ -464,4 +459,8 @@ __all__ = [
     "Page",
     "Story",
     "load_edition",
+    "VALID_TEMPLATES",
+    "VALID_LEVELS",
+    "VALID_BOX_KINDS",
+    "VALID_AD_BORDERS",
 ]

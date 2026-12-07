@@ -1,4 +1,4 @@
-# Engine Architecture {#sec:engine-architecture}
+# Engine Architecture
 
 The engine is nine small modules, each with one responsibility.
 
@@ -16,18 +16,17 @@ raises an error naming the offending value and the allowed set.
 `config` is the strict render configuration (trim size, default column count,
 rail width, gutter), validated the same way.
 
-`typography` owns every font name and builds the paragraph stylesheet. The
-rest of the engine refers to faces through named `Fonts` roles. The module
-tries macOS candidates by role, then Matplotlib's packaged STIXGeneral faces
-for body text. ReportLab's Base-14 Times and Helvetica provide the final
-fallbacks.
+`typography` owns every font name: it registers the Didot display, Georgia text
+and Helvetica label faces (with a base-14 fall-back when the system lacks them)
+and builds the paragraph stylesheet that the rest of the engine draws from
+through named `Fonts` roles.
 
 `figures` is the only module that *generates* imagery: the halftone harbour,
 lighthouse and redwood engravings (Pillow), the weather, tide and crab-landings
 charts (Matplotlib), and the colour display-ad graphics. It writes deterministic
 PNGs that `components` later places.
 
-`components` builds the flowables that live *inside* a column: a story's
+`components` builds the flowables that live *inside* a column: a story’s
 headline, byline and body; a raised drop cap; a pull quote; a ruled box; a data
 table; a figure with its cutline. `furniture` draws the elements that are
 *placed* rather than flowed: the nameplate and its ears, the section banner, the
@@ -36,9 +35,10 @@ folio, the hairline column rules, and the spanning lead headline.
 `layout` is the bridge. For each page it draws the furniture (which returns the
 y-coordinate where the column grid begins), constructs the column frames —
 including an optional narrow rail and the room reserved for a spanning headline
-— and pours the flowables into the frames with ReportLab's `Frame.addFromList`,
-which splits paragraphs across columns automatically. Content that does not fit
-is returned and reported as an *over-set* page rather than silently dropped.
+— and pours whole flowables into the frames with ReportLab’s `Frame.addFromList`
+without paragraph splitting. Heading-and-opening groups move together to the
+next column. Content that does not fit is returned and reported as an *over-set*
+page rather than silently dropped.
 
 `engine` ties it together: register fonts, build the stylesheet, open a canvas
 at the configured trim, render each page, and write the PDF plus a
@@ -66,6 +66,6 @@ and covered end-to-end by the test suite:
 4. **Emit** — `engine` registers fonts, renders each page to the canvas, and
    writes the PDF alongside a machine-readable render report.
 
-The edition build is deterministic for the same inputs, fonts, and
-dependency versions. The engine tests compare separate renders for byte
-equality, as described in `04_reproducibility.md`.
+Every step is pure-data-in, artifact-out and seeded deterministically, so the
+same edition manifest always yields a byte-identical paper — the reproducibility
+contract verified in `tests/` and described in `04_reproducibility.md`.

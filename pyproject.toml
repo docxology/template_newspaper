@@ -7,15 +7,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "template_newspaper"
-version = "1.0.3"
+version = "2.0.0"
 license = {text = "MIT"}
 description = "Data-driven large-format newspaper layout engine (ReportLab) that renders a 12-page US-tabloid edition (broadsheet optional) — 'The Triplicate' of Crescent City, CA — from structured YAML content."
 authors = [{name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"}]
-requires-python = ">=3.11"
+requires-python = ">=3.14"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+]
 dependencies = [
+    "research-project-template==5.2.0",
     "pyyaml>=6.0",
     "reportlab>=4.0",
-    "Pillow>=12.3.0",
+    # 13.0.0 is the first Pillow release with no open advisory: 12.3.0 carries 130 critical and 598 high alerts in this repository. Do not lower this floor.
+    "Pillow>=13.0.0",
     "matplotlib>=3.7",
 ]
 
@@ -24,6 +31,10 @@ dev = [
     "pytest>=7.4.0",
     "pytest-cov>=4.1.0",
 ]
+
+[tool.setuptools]
+# Retain the authored source-root initializer in the installed wheel.
+py-modules = ["__init__"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,6 +45,18 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_functions = ["test_*"]
 addopts = "-v --tb=short --strict-markers"
+markers = [
+    "requires_ollama: requires a live Ollama server and model; excluded by default and explicitly opt in with -m requires_ollama. See docs/development/optional-dependencies.md",
+    "requires_docker: requires an explicitly prepared Docker daemon; excluded by default",
+    "network: requires explicitly enabled live network access; provider eligibility and credentials must be verified before execution",
+    "slow: mark test as slow running",
+    "bench: performance benchmark tests",
+    "benchmark: opt-in benchmark tests, including pytest-benchmark settings",
+    "performance: opt-in performance suite alias; excluded by default",
+    "long_running: heavy end-to-end test families; excluded by quick and release profiles",
+    "private_project: tests for private sidecar project tooling",
+    "external_fixture: tests requiring downloaded external fixture trees",
+]
 
 [tool.coverage.run]
 source = ["src"]
@@ -52,3 +75,14 @@ exclude_lines = [
 
 [tool.uv]
 # Inherits workspace settings from root pyproject.toml
+
+# Compatibility contract for this independent exemplar release.
+[tool.uv.sources]
+# The exemplar consumes the platform SDK from the repository checkout; a standalone
+# release substitutes its admitted wheel.
+research-project-template = { path = "../../..", editable = true }
+
+[tool.template]
+platform_version = "5.2.0"
+tested_python_versions = ["3.14", "3.15"]
+required_unpaid_capabilities = ["print-raster"]

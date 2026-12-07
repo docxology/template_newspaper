@@ -21,7 +21,7 @@ bug in the abstraction — fix the engine to be driven by data instead.
 ## Source of truth and configuration
 
 `content/` is the edition source of truth for newspaper pages, while
-`docs/manuscript/config.yaml` and `docs/manuscript/config.yaml.example` are the
+`manuscript/config.yaml` and `manuscript/config.yaml.example` are the
 placeholder-safe paper, render, publication, and fork metadata surfaces for the
 template monorepo pipeline. Keep generated files under `output/` disposable, and
 document any new layout capability in data/config first so forks can replace the
@@ -34,7 +34,7 @@ edition without editing engine code.
 | `src/newspaper/` | the engine (9 modules) | adding a layout *capability* |
 | `content/` | the edition (YAML) | changing *this paper's* content |
 | `scripts/` | Stage-02 orchestrators (preflight, figures, render) | changing the pipeline wiring |
-| `docs/manuscript/` | descriptive paper for Stage-03 infra render | documenting the engine |
+| `manuscript/` | descriptive paper for Stage-03 infra render | documenting the engine |
 | `tests/` | pytest suite | always, alongside engine changes |
 | `output/` | generated artifacts (PDF, figures, reports) | never by hand |
 | `docs/` | human documentation | when behavior changes |
@@ -46,8 +46,7 @@ This project's correctness is **visual**. After any layout or content change:
 1. `uv run python scripts/10_generate_figures.py && uv run python scripts/20_render_newspaper.py`
 2. Raster pages with `pdftoppm -png -r 100 output/pdf/the-triplicate.pdf /tmp/p`
    and **look at them**. Do not claim a layout works from code alone.
-3. From the repository root, run pytest, mypy, and Ruff using the
-   [commands in the quickstart](docs/quickstart.md#run-the-native-checks).
+3. `uv run pytest`, `uv run mypy src/newspaper`, `uv run ruff check src scripts tests`.
 
 `RenderResult.all_pages_fit == False` means content was dropped off a page —
 treat it as a failure, not a warning.

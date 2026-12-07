@@ -7,6 +7,7 @@ font-size scaling triggered by a long paper name.
 
 from __future__ import annotations
 
+
 from newspaper import furniture
 from newspaper.config import NewspaperConfig
 from newspaper.content import Block, Edition, Page, Story

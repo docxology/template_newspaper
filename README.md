@@ -1,5 +1,7 @@
 # The Triplicate — `template_newspaper`
 
+**Publication:** The Triplicate — `template_newspaper` — Daniel Ari Friedman. Archived on Zenodo: [10.5281/zenodo.20533675](https://doi.org/10.5281/zenodo.20533675) · [Cite this work](CITATION.cff)
+
 Render a 12-page US Tabloid newspaper (11″ × 17″) from structured YAML using
 ReportLab. The included *Triplicate* edition is a fictional specimen inspired
 by the Crescent City newspaper. Broadsheet is also supported.

@@ -3,8 +3,10 @@
 A newspaper's voice is its type. We register, when available, the elegant macOS
 text faces a real paper would license — **Didot** for the nameplate and display
 headlines, **Georgia** for body text, **Helvetica/Arial** for sans kickers and
-labels. For missing body faces we try the STIXGeneral fonts supplied by
-Matplotlib. ReportLab's base-14 Times and Helvetica remain the final fallback.
+labels — and fall back gracefully to ReportLab's always-present base-14 fonts
+(Times, Helvetica) when a face is missing. Registration is therefore *best
+effort and never fatal*: a checkout on a Linux CI box renders with Times and
+still produces a structurally identical paper.
 
 The :class:`Fonts` record names the four logical roles the rest of the engine
 references, so no other module hard-codes a font name. :func:`build_stylesheet`
@@ -16,14 +18,12 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from html import escape
-from importlib.metadata import PackageNotFoundError, distribution
 
 from reportlab.lib.colors import Color
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.styles import ParagraphStyle, StyleSheet1
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFError, TTFont
+from reportlab.pdfbase.ttfonts import TTFont, TTFError
 
 # Ink that is not quite pure black reads as newsprint rather than laser toner.
 INK = Color(0.08, 0.08, 0.09)
@@ -68,25 +68,6 @@ class Fonts:
     sans: str
     sans_bold: str
 
-    def resolve_colophon(self, text: str) -> str:
-        """Fill font fields in an escaped generic box paragraph."""
-        if "{{display_font}}" in text:
-            display = _family_names(self.display, self.display_bold)
-            text = text.replace("{{display_font}}", escape(display))
-        if "{{body_font}}" in text:
-            body = _family_names(self.body, self.body_bold, self.body_italic, self.body_bolditalic)
-            text = text.replace("{{body_font}}", escape(body))
-        return text
-
-
-def _family_names(*names: str) -> str:
-    labels: list[str] = []
-    for name in names:
-        face = getattr(pdfmetrics.getFont(name), "face", None)
-        label = getattr(face, "familyName", None) or name
-        labels.append(label.decode("utf-8", "replace") if isinstance(label, bytes) else str(label))
-    return ", ".join(dict.fromkeys(labels))
-
 
 def _try_register(candidates: list[tuple[str, str, int]]) -> str | None:
     """Register the first candidate font that exists; return its name or None."""
@@ -101,28 +82,25 @@ def _try_register(candidates: list[tuple[str, str, int]]) -> str | None:
     return None
 
 
-def _register_body_face(candidates: list[tuple[str, str, int]], stix_file: str, fallback: str) -> str:
-    if local := _try_register(candidates):
-        return local
-    try:
-        path = distribution("matplotlib").locate_file(f"matplotlib/mpl-data/fonts/ttf/{stix_file}")
-    except PackageNotFoundError:
-        return fallback
-    return _try_register([(candidates[0][0], str(path), 0)]) or fallback
-
-
 def register_fonts() -> Fonts:
-    """Register newspaper fonts, returning the resolved logical role names."""
+    """Register newspaper fonts, returning the resolved logical role names.
+
+    Always succeeds: any role that cannot be satisfied from disk falls back to a
+    ReportLab base-14 font so rendering never depends on a particular machine.
+    """
     display = _try_register(_DISPLAY_CANDIDATES) or "Times-Roman"
     display_bold = _try_register(_DISPLAY_BOLD_CANDIDATES) or "Times-Bold"
-    body = _register_body_face(_BODY_CANDIDATES, "STIXGeneral.ttf", "Times-Roman")
-    body_bold = _register_body_face(_BODY_BOLD_CANDIDATES, "STIXGeneralBol.ttf", "Times-Bold")
-    body_italic = _register_body_face(_BODY_ITALIC_CANDIDATES, "STIXGeneralItalic.ttf", "Times-Italic")
-    body_bolditalic = _register_body_face(
-        _BODY_BOLDITALIC_CANDIDATES, "STIXGeneralBolIta.ttf", "Times-BoldItalic"
-    )
+    body = _try_register(_BODY_CANDIDATES) or "Times-Roman"
+    body_bold = _try_register(_BODY_BOLD_CANDIDATES) or "Times-Bold"
+    body_italic = _try_register(_BODY_ITALIC_CANDIDATES) or "Times-Italic"
+    body_bolditalic = _try_register(_BODY_BOLDITALIC_CANDIDATES) or "Times-BoldItalic"
 
-    # Register the selected Georgia or STIX family for inline <b>/<i> markup.
+    # Register a bold/italic family map so inline <b>/<i> markup resolves to the
+    # matching face instead of synthesising a slant.
+    # WHY: This block only runs when Georgia is present (body starts with "NP-").
+    # The False branch (body stays "Times-Roman" on Linux CI without macOS fonts)
+    # is not testable without mocking, which violates the no-mocks policy; the
+    # 96.70% typography coverage on macOS is therefore expected and intentional.
     if body.startswith("NP-"):
         try:
             pdfmetrics.registerFontFamily(
@@ -478,4 +456,4 @@ def build_stylesheet(fonts: Fonts) -> StyleSheet1:
     return ss
 
 
-__all__ = ["INK", "MUTED", "RULE_INK", "Fonts", "build_stylesheet", "register_fonts"]
+__all__ = ["Fonts", "INK", "RULE_INK", "MUTED", "register_fonts", "build_stylesheet"]

@@ -10,8 +10,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from PIL import Image as PILImage
 from reportlab.lib.styles import StyleSheet1
-from reportlab.platypus import Table
+from reportlab.lib.utils import ImageReader
+from reportlab.platypus import Image, Table
 
 from newspaper.components import (
     _boxed,
@@ -122,6 +124,46 @@ def test_figure_flowables_missing_image_uses_placeholder(styles: StyleSheet1, tm
     fig = Figure(path="missing/photo.png", caption="A photo", credit="Staff", height=100)
     items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path)
     assert len(items) > 0
+
+
+def test_figure_flowables_valid_image_preserves_aspect_ratio(styles: StyleSheet1, tmp_path: Path) -> None:
+    image = tmp_path / "photo.png"
+    PILImage.new("RGB", (80, 40), color=(200, 180, 140)).save(image)
+    fig = Figure(path="photo.png", caption="A photo", credit="Staff", height=100)
+
+    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path)
+
+    assert isinstance(items[0], Image)
+    assert items[0].drawWidth == 200.0
+    assert items[0].drawHeight == 100.0
+
+
+def test_figure_flowables_corrupt_image_uses_placeholder(styles: StyleSheet1, tmp_path: Path) -> None:
+    image = tmp_path / "corrupt.png"
+    image.write_bytes(b"NOT A VALID IMAGE FILE")
+    # Exercise ReportLab's real lazy decoder and establish the expected failure.
+    with pytest.raises(OSError):
+        Image(str(image)).imageWidth
+    fig = Figure(path="corrupt.png", caption="A photo", credit="Staff", height=100)
+
+    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path)
+
+    assert isinstance(items[0], Table)
+
+
+def test_figure_flowables_preserves_reportlab_memory_refusal(styles: StyleSheet1, tmp_path: Path) -> None:
+    image = tmp_path / "limited.png"
+    PILImage.new("RGB", (3, 2), color=(200, 180, 140)).save(image)
+    fig = Figure(path="limited.png", caption="A photo", credit="Staff", height=100)
+    previous_limit = ImageReader._max_image_size
+    try:
+        # A genuine configured resource refusal must reach the caller rather
+        # than being reported as an unreadable-photo placeholder.
+        ImageReader.set_max_image_size(1)
+        with pytest.raises(MemoryError, match="image would use"):
+            figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path)
+    finally:
+        ImageReader.set_max_image_size(previous_limit)
 
 
 def test_figure_flowables_no_caption_no_credit(styles: StyleSheet1, tmp_path: Path) -> None:
@@ -324,6 +366,24 @@ def test_story_flowables_with_all_fields(styles: StyleSheet1, fonts: Fonts, tmp_
     items = story_flowables(story, styles, fonts, measure=200.0, project_root=tmp_path)
     assert len(items) > 0
 
+    from reportlab.pdfgen.canvas import Canvas
+    from reportlab.platypus import Frame
+
+    # A real short column must not draw an orphaned headline before the image/body.
+    canvas = Canvas(str(tmp_path / "story_columns.pdf"), pagesize=(450, 2100), pageCompression=0)
+    initial = canvas.getCurrentPageContent()
+    count = len(items)
+    short = Frame(0, 0, 200, 200, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+    short.addFromList(items, canvas)
+    assert len(items) == count
+    assert canvas.getCurrentPageContent() == initial
+    tall = Frame(220, 0, 200, 2000, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
+    tall.addFromList(items, canvas)
+    assert items == []
+    assert canvas.getCurrentPageContent() != initial
+    canvas.save()
+    assert (tmp_path / "story_columns.pdf").read_bytes().startswith(b"%PDF-")
+
 
 def test_story_flowables_drop_cap_short_text(styles: StyleSheet1, fonts: Fonts, tmp_path: Path) -> None:
     """A drop_cap with a single-char first paragraph falls back to BodyFirst."""
@@ -348,3 +408,38 @@ def test_story_flowables_no_headline(styles: StyleSheet1, fonts: Fonts, tmp_path
     )
     items = story_flowables(story, styles, fonts, measure=200.0, project_root=tmp_path, include_headline=False)
     assert len(items) > 0
+
+    from reportlab.pdfgen.canvas import Canvas
+    from reportlab.platypus import Frame, Paragraph
+
+    # Prove a subheading alone fits, but the actual builder keeps it with the
+    # following paragraph when a short column has no room for both.
+    heading = Paragraph("Later notice", styles["Subhead"])
+    canvas = Canvas(str(tmp_path / "subheading_columns.pdf"), pagesize=(450, 1000), pageCompression=0)
+    short_height = heading.wrapOn(canvas, 200, 1000)[1] + heading.getSpaceBefore() + heading.getSpaceAfter() + 1
+    standalone = [heading]
+    Frame(0, 0, 200, short_height, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0).addFromList(
+        standalone, canvas
+    )
+    assert standalone == []
+    notice = Story(
+        headline="Not drawn",
+        drop_cap=False,
+        body=[
+            Block("subhead", "Later notice"),
+            Block("p", "The first paragraph belongs with its subheading. " * 6),
+        ],
+    )
+    notices = story_flowables(notice, styles, fonts, measure=200.0, project_root=tmp_path, include_headline=False)
+    count = len(notices)
+    initial = canvas.getCurrentPageContent()
+    Frame(220, 0, 200, short_height, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0).addFromList(
+        notices, canvas
+    )
+    assert len(notices) == count
+    assert canvas.getCurrentPageContent() == initial
+    Frame(220, 50, 200, 900, leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0).addFromList(notices, canvas)
+    assert notices == []
+    assert canvas.getCurrentPageContent() != initial
+    canvas.save()
+    assert (tmp_path / "subheading_columns.pdf").read_bytes().startswith(b"%PDF-")

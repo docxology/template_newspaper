@@ -24,8 +24,8 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from PIL import Image, ImageDraw, ImageFilter
+import matplotlib.pyplot as plt  # noqa: E402
+from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 
 INK = 12  # near-black gray level
 
@@ -380,7 +380,7 @@ def ad_festival_banner(width: int = 720, height: int = 240) -> Image.Image:
 # ---------------------------------------------------------------------------
 
 
-def _newsprint_axes(ax: plt.Axes) -> None:
+def _newsprint_axes(ax: "plt.Axes") -> None:
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
     for spine in ("left", "bottom"):
@@ -433,7 +433,7 @@ def weather_chart(path: Path) -> Path:
 
 def tide_chart(path: Path) -> Path:
     """Write the 24-hour mixed-semidiurnal tide curve to ``path``; return ``path``."""
-    hours = [h / 2 for h in range(49)]
+    hours = [h / 2 for h in range(0, 49)]
     # Mixed semidiurnal tide typical of the North Coast.
     tide = [3.6 + 2.7 * math.sin((h / 6.2 + 0.6) * math.pi) + 0.9 * math.sin((h / 3.05) * math.pi) for h in hours]
     fig, ax = plt.subplots(figsize=(3.4, 1.8), dpi=300)
@@ -521,18 +521,18 @@ def generate_all(output_dir: Path | str) -> list[Path]:
 
 
 __all__ = [
-    "ad_bakery_logo",
-    "ad_festival_banner",
-    "ad_grocery_logo",
-    "ad_realty_logo",
-    "baseball_scene",
-    "crab_boat_scene",
-    "crab_landings_chart",
-    "generate_all",
     "harbor_scene",
     "lighthouse_scene",
-    "lily_fields_scene",
     "redwoods_scene",
-    "tide_chart",
+    "lily_fields_scene",
+    "baseball_scene",
+    "crab_boat_scene",
+    "ad_bakery_logo",
+    "ad_realty_logo",
+    "ad_grocery_logo",
+    "ad_festival_banner",
     "weather_chart",
+    "tide_chart",
+    "crab_landings_chart",
+    "generate_all",
 ]

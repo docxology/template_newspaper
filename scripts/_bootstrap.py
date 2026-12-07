@@ -50,7 +50,7 @@ def get_logger(name: str) -> Any:
         from infrastructure.core.logging.utils import get_logger as _infra_logger  # type: ignore
 
         return _infra_logger(name)
-    except Exception:  # noqa: BLE001 - also handle optional logger initialization failure
+    except Exception:
         logging.basicConfig(
             level=logging.INFO,
             format="%(asctime)s  %(levelname)-7s %(name)s  %(message)s",

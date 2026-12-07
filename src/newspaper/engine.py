@@ -131,4 +131,4 @@ def build_and_render(
     return render_edition(edition, config, project_root=project_root, output_path=Path(output_path))
 
 
-__all__ = ["RenderResult", "build_and_render", "render_edition"]
+__all__ = ["RenderResult", "render_edition", "build_and_render"]

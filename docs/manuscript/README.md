@@ -1,19 +1,12 @@
-# Manuscript
+# manuscript/
 
-The manuscript describes the newspaper layout engine. Open the
-[build guide](../quickstart.md#render-the-descriptive-manuscript) for the exact
-Template render and validation commands. The separate
-[specimen build](../quickstart.md#build-the-specimen-edition) renders the YAML
-edition and its illustrations into the 12-page newspaper.
+A short descriptive paper **about** the newspaper layout engine. It exists so
+the repository pipeline's Stage 03 (infrastructure manuscript renderer) produces
+a standard PDF for this project, exactly like the sibling templates.
 
-1. [Abstract](00_abstract.md)
-2. [Introduction](01_introduction.md)
-3. [Engine architecture](02_engine_architecture.md)
-4. [Typography and figures](03_typography_and_figures.md)
-5. [Reproducibility](04_reproducibility.md)
-6. [References](99_references.md)
+> Do not confuse this with the newspaper. The 12-page *Triplicate* edition is
+> defined in `../content/` and rendered by `../scripts/20_render_newspaper.py`
+> into `../output/pdf/the-triplicate.pdf`.
 
-The [configuration](config.yaml) controls the manuscript title, publication
-metadata, and render formats. [Preamble](preamble.md),
-[bibliography](references.bib), and [syntax notes](SYNTAX.md) live alongside
-the sections.
+Sections: `00_abstract` · `01_introduction` · `02_engine_architecture` ·
+`03_typography_and_figures` · `04_reproducibility` · `99_references`.

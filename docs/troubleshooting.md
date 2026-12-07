@@ -21,9 +21,7 @@ A page is **over-set** — content was dropped off the bottom of the last column
 `oversets` names the page and how many flowables didn't fit. Shorten the copy or
 move an item to another page. `20_render_newspaper.py` fails the stage on
 over-set **by default** (dropped copy cannot ship silently); pass
-`--allow-overset` to downgrade it to a warning instead. The script's `--strict`
-flag is deprecated and accepted only for backward compatibility — it has no
-effect, since failing on over-set is now the default behavior.
+`--allow-overset` to downgrade it to a warning instead.
 
 ### A figure shows a gray "photo" box
 The image path didn't resolve (relative to the project root). Run
@@ -31,12 +29,9 @@ The image path didn't resolve (relative to the project root). Run
 intentional placeholders, never crashes.
 
 ### Fonts differ on another machine
-The engine prefers its macOS font candidates. When a Georgia face cannot be
-registered, the corresponding STIXGeneral face from Matplotlib is tried next.
-The final fallbacks are Base-14 Times for display and body and Helvetica for
-sans labels. The A12 colophon names the selected display and text families.
-Font metrics can change line breaks, so inspect the raster pages in the
-target environment.
+Expected. Didot/Georgia are macOS supplemental fonts; on machines without them
+the engine falls back to Times/Helvetica. The layout is identical; only the
+typeface changes.
 
 ### `discover_projects` doesn't list the project
 It requires `src/` (with `.py` files) and `tests/`. Confirm both exist and that

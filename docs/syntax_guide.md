@@ -114,9 +114,6 @@ On a `classified` page, every box **except** `display` is rendered as dense,
 unboxed, splittable copy (so a long classifieds section packs and flows across
 columns); a `display` box keeps its border (house/display ads).
 
-In a generic box's `body`, `{{display_font}}` and `{{body_font}}` expand to the
-display and text font families selected for the rendered PDF.
-
 ### Figure
 
 ```yaml

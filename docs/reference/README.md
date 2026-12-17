@@ -1,6 +1,6 @@
 # Newspaper contributor reference
 
-Start with the [locked quickstart](../quickstart.md) to build the specimen,
+Start with the [quickstart](../quickstart.md) to build the specimen,
 run the native checks, or render the descriptive manuscript.
 
 - [Edition inputs](edition_inputs.md) and [page files](edition_pages.md)

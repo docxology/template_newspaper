@@ -4,22 +4,27 @@
 
 For a standalone checkout, follow the genuine SDK/dev setup in
 [`README.md`](../README.md#quick-start), then activate that project's environment.
-It provides `reportlab`, `Pillow`, `matplotlib`, and PyYAML. In the monorepo,
+The standalone SDK requirement is `research-project-template==5.2.0`. Build
+it from the [recorded export source](https://github.com/docxology/template/commit/5f6566160ed5787b91a20fab984d31ce1366a8ee)
+when a released wheel is unavailable. The separate manuscript renderer uses
+its own pin. The native environment provides `reportlab`, `Pillow`,
+`matplotlib`, and PyYAML. In the monorepo,
 enter `projects/templates/template_newspaper/` first and select its prepared
 environment. No external PDF compiler is needed for the newspaper itself;
 `pdftoppm` is a separate visual-review prerequisite.
 
-## Render the paper
+## Build the specimen edition
 
 Run from the project directory (already the repository root in a standalone clone):
 
 ```bash
-python scripts/10_generate_figures.py     # halftone scenes + charts → output/figures/
+python scripts/00_preflight.py
+python scripts/10_generate_figures.py      # figures → output/figures/
 python scripts/20_render_newspaper.py      # 12-page PDF → output/pdf/the-triplicate.pdf
 open output/pdf/the-triplicate.pdf
 ```
 
-Or in one call, programmatically:
+Once the edition's figures are available, the [Python API](api/README.md) can render the PDF:
 
 ```python
 from pathlib import Path
@@ -44,17 +49,14 @@ open /tmp/triplicate-01.png
 ```
 
 Stage 02 runs the `scripts/` (figures + newspaper render); Stage 03 renders the
-descriptive `manuscript/`.
+descriptive manuscript. See the [manuscript guide](manuscript/README.md) for an exact standalone source snapshot.
 
-## Tests & checks
+## Run the native checks
 
 ```bash
-python -m pytest                  # full suite
-python -m pytest --cov=newspaper  # ~99% branch coverage (gate: 90%)
-mypy src/newspaper                # clean
-ruff check src scripts tests      # clean
+python -I -m pytest tests/ --cov=src --cov-fail-under=90
 ```
 
-Ruff and mypy require the monorepo toolchain or separate explicit preparation;
-they are not declared by this project's `dev` extra. Standalone source tests
-retain the same 90% floor; do not infer visual acceptance from their exit status.
+Run `mypy src/newspaper` and `ruff check src scripts tests` with the monorepo
+toolchain or separately prepared tools. The `dev` extra supplies the test tools.
+Inspect the rasterized pages separately for visual acceptance.

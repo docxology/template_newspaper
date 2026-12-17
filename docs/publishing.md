@@ -5,7 +5,7 @@ repository, concept and version DOIs, and declared publication destinations.
 The [example configuration](manuscript/config.yaml.example) provides placeholders
 for forks. Citation sidecars remain in the project root.
 
-From the [pinned Template checkout](quickstart.md#render-the-descriptive-manuscript),
+From the [pinned Template checkout](manuscript/README.md),
 regenerate the root README status block with the explicit configuration path:
 
 ```sh

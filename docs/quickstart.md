@@ -4,7 +4,11 @@
 
 For a standalone checkout, follow the genuine SDK/dev setup in
 [`README.md`](../README.md#quick-start), then activate that project's environment.
-It provides `reportlab`, `Pillow`, `matplotlib`, and PyYAML. In the monorepo,
+The standalone SDK requirement is `research-project-template==5.2.0`. Build
+it from the [recorded export source](https://github.com/docxology/template/commit/5f6566160ed5787b91a20fab984d31ce1366a8ee)
+when a released wheel is unavailable. The separate manuscript renderer uses
+its own pin. The native environment provides `reportlab`, `Pillow`,
+`matplotlib`, and PyYAML. In the monorepo,
 enter `projects/templates/template_newspaper/` first and select its prepared
 environment. No external PDF compiler is needed for the newspaper itself;
 `pdftoppm` is a separate visual-review prerequisite.

@@ -23,7 +23,7 @@ masthead:
     TODAY: Morning fog, 59°
     Full almanac — Page A12
 
-render:                           # all keys optional; validated strictly
+render:                           # all keys optional; unknown keys rejected
   output_basename: "the-triplicate"   # → output/pdf/<basename>.pdf
   page: "tabloid"               # tabloid | broadsheet | berliner | letter
   columns_default: 5            # main columns when a page omits `columns`
@@ -39,6 +39,10 @@ pages:                            # ordered list of page files (print order)
   - 01_local_region.yaml
   # ...
 ```
+
+The render loader converts scalar settings before checking page size, numeric
+bounds and the output name. Use YAML booleans for `draft_grid` and `spot_color`.
+A quoted value such as `"false"` is a nonempty string and is treated as true.
 
 Page filenames must be non-empty relative paths that resolve inside
 `content/pages/`; the loader rejects absolute paths, `..` escapes, symlinked
@@ -164,7 +168,9 @@ silently shrunk. A missing `sponsor` or an unknown `border` is a `ValueError`.
   showcase.
 - **Spot color:** set `render.spot_color: true` (with optional `spot_hex`) to
   print the nameplate, section labels and heavy band rules in a spot color — the
-  classic colored-flag look. Off by default (the elegant black flag).
+  classic colored-flag look. `NewspaperConfig.spot()` returns `None` when spot
+  color is off or the color parser rejects `spot_hex`. In both cases, the
+  nameplate, section labels and band rules use their normal inks.
 
 ## Validation cheatsheet
 

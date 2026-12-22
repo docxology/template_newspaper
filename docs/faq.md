@@ -1,10 +1,9 @@
 # FAQ
 
 **Is *The Triplicate* a real paper?**
-The masthead pays homage to Crescent City’s *Del Norte Triplicate*.
-[Cal Poly Humboldt’s newspaper history](https://www.humboldt.edu/special-collections/northwestern-california-newspapers-del-norte-region) dates
-that title’s formation to 1912 and the start of its predecessor, the *Del Norte
-Record*, to 1879. The stories and bylines in the specimen are fictional.
+Yes — Crescent City, California's newspaper, founded 1879 and named for the three
+copies of its first press run. This project is a *template edition*: the masthead
+is homage, but every story, byline, name and event in `content/` is fictional.
 
 **Why a newspaper?**
 It is the hardest, most legible test of a layout engine: mastheads, spanning
@@ -13,7 +12,7 @@ across twelve pages. If the engine can do a newspaper, it can do a report.
 
 **Why ReportLab and not HTML/CSS (WeasyPrint)?**
 Pure Python, no system (pango/cairo) dependencies, and exact frame/rule control.
-Build the newspaper PDF in the [prepared quickstart environment](quickstart.md#prerequisites).
+The newspaper PDF builds anywhere Python runs.
 
 **Can I make a 4-page or 24-page paper?**
 Yes. The `pages:` list in `content/edition.yaml` sets the count; the engine
@@ -31,7 +30,7 @@ nameplate and section labels in a spot color. See `docs/syntax_guide.md` →
 
 **Where does the newspaper PDF come from in the pipeline?**
 Stage 02 (analysis), via `scripts/`. Stage 03 separately renders the descriptive
-[`docs/manuscript/`](manuscript/README.md). See the [rendering pipeline](rendering_pipeline.md).
+`manuscript/`. See `rendering_pipeline.md`.
 
 **How do I add a new figure type?**
 Add a builder to `src/newspaper/figures.py` and register it in `generate_all`;

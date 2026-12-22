@@ -54,7 +54,7 @@
     "docs/manuscript/AGENTS.md": "5430e5047ba05e8e5f0394739f69fa4702e5c77b4f07406e0737c27aed54864a",
     "docs/manuscript/README.md": "461510611d7b28656313f85cb1fd44368a3ec5f6ea4bad7498809cc5ce42f816",
     "docs/manuscript/SYNTAX.md": "e4cc4437b7a64a29c7637856e98ab3854af272500d0feea4c6fd4ab8d423fbc4",
-    "docs/manuscript/config.yaml": "8d3203ef9c0532de1b5d579ce95c1e179b63a5778fd60ac23133793cfe40a1ae",
+    "docs/manuscript/config.yaml": "3eafa743a47ddbe648f09257d14b26fe7dd91b4ae9be3e46286c13c81306bd21",
     "docs/manuscript/config.yaml.example": "8a10159a67b5cad3c37f660a3bff728ef49b5f8a254a30053b182fc30cd238ff",
     "docs/manuscript/preamble.md": "8ffc0433f341e4facf35fafc958fa06dc1a7a7ed2d3665a9cac6694f7716b968",
     "docs/manuscript/references.bib": "b61fe4d0c639fea07dc3966ed3806fd4c20d0d49723be9d905d8484b5288f103",
@@ -67,7 +67,7 @@
     "docs/troubleshooting.md": "6f13773ef21074fc12abaa1b5e6f07979bb2ee3897ecdd3d8a7ea88ba9bbc893",
     "domain_profile.yaml": "edb21d3fbf43631a381d92bc595dc2a851f06a8c6f5b920ec59a3ca4e5298dfb",
     "experiment_plan.yaml": "9e771237a5e83b50b78b27d8b7084b2c50afd0162fdba6e56f4302287c528e7d",
-    "pyproject.toml": "822e4a6343fd5a39b25be7118e9c0ab753a06a3b4d4ad6e333111585570bdf4c",
+    "pyproject.toml": "cd85eba0f157712b5266e8b36e447a3c9f4d3fc79f4518e472998ccec1286c22",
     "scripts/00_preflight.py": "7001acbda2c3ef925d7f527047de37fbcacafab71793d101b22fb5f3427ea3c3",
     "scripts/10_generate_figures.py": "80299383c4fa3c937f62bbd589907439e56c0c7651a5fc790e9dd44e5b68a19d",
     "scripts/20_render_newspaper.py": "e46d770e0943f9e8124b59a9a52953dc02af9c78b64fd4a978ff5a0691d1f266",
@@ -105,11 +105,11 @@
     "tests/test_geometry.py": "bf135333b754f41c7132de8eab0e45846ff67ac2b1b0a9a0b2880b82066ebf4f",
     "tests/test_robustness.py": "659b61ba22fac1b60a2d0cd9bab0364eb431af70fdbbcc4c9b90e12b817fc8f1",
     "tests/test_typography.py": "d26bf9f4f8ea2aeae275ef712f91be44e51343260b19ed390d4ea8142006bc65",
-    "uv.lock": "2d0b2ced96fdb54a7f9db9a2be92ab01d5f1c47e06e34d3877e063eee12d5793"
+    "uv.lock": "5f37b806f6dff053e3ee5bf11b86e04bb68c926af7036d31ed572ce4f290dac1"
   },
-  "infrastructure_version": "5.2.0",
+  "infrastructure_version": "5.3.0",
   "resource_dependencies": [],
   "schema_version": 2,
-  "source_commit": "5f6566160ed5787b91a20fab984d31ce1366a8ee",
+  "source_commit": "3dd13aa7c31f50c23f5b01c6db6ea01d03c2eb16",
   "source_project": "templates/template_newspaper"
 }

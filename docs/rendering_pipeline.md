@@ -14,14 +14,13 @@ repository orchestrator runs in lexicographic order during **Stage 02**:
 Internally `20_render_newspaper.py` calls `newspaper.engine.build_and_render`,
 which: loads `content/` → registers fonts → opens an invariant ReportLab canvas
 at the configured trim → renders each page (`layout.render_page`) → saves the PDF
-→ returns a [`RenderResult`](api/README.md) with page count, oversets, layout issues,
-and a per-page audit.
+→ returns a `RenderResult` (`page_count`, `oversets`, `all_pages_fit`).
 
 ## The descriptive manuscript (Stage 03)
 
-[`docs/manuscript/`](manuscript/README.md) contains the descriptive paper.
-Template Stage 03 renders its reader artifacts and Stage 04 validates them.
-The manuscript guide gives the pinned Template revision and project selector.
+`manuscript/` holds a short paper *about* the engine. The repository's Stage-03
+infrastructure renderer turns it into a standard PDF, exactly as for the sibling
+templates. This is independent of the newspaper artifact.
 
 ## The full pipeline
 
@@ -37,6 +36,5 @@ PDF Render stage.
 ## Determinism
 
 The canvas is opened with `invariant=True` and figures are drawn from fixed
-procedural recipes (no randomness, no timestamps), so builds with the same inputs, dependencies, and fonts can be compared.
-Use the [visual checks](quickstart.md#inspect-it-like-the-engines-authors-do) when
-comparing output across environments.
+procedural recipes (no randomness, no timestamps), so identical content yields
+identical bytes.

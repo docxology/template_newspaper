@@ -20,7 +20,8 @@ manifest and one file per page, each declaring its stories, boxes and figures.
 The engine in `src/newspaper/` reads that data and renders it; it contains no
 copy and, outside a single typography module, names no fonts. Producing a
 different paper — a school gazette, a conference daily, a neighborhood
-broadsheet — is an edit to the data, not the code.
+broadsheet — can use the existing layouts through data edits. New layout
+behavior, typography rules, and procedural art require engine changes.
 
 The remainder of this manuscript describes the engine’s architecture
 (Section 2), its typography and figure generation (Section 3), and how the

@@ -52,7 +52,7 @@ and automatic text flow coexist on the same page.
 
 ## Methods
 
-Producing an edition is a deterministic, four-step method, run by the pipeline
+Producing an edition follows a four-step method, run by the pipeline
 and covered end-to-end by the test suite:
 
 1. **Load** — `content` parses `edition.yaml` and every `content/pages/*.yaml`
@@ -66,6 +66,7 @@ and covered end-to-end by the test suite:
 4. **Emit** — `engine` registers fonts, renders each page to the canvas, and
    writes the PDF alongside a machine-readable render report.
 
-Every step is pure-data-in, artifact-out and seeded deterministically, so the
-same edition manifest always yields a byte-identical paper — the reproducibility
-contract verified in `tests/` and described in `04_reproducibility.md`.
+ReportLab’s invariant canvas supports byte repeatability when the edition,
+its artwork, fonts, runtime and configuration are held fixed. The native
+repeat-render test compares two PDFs produced in one prepared environment.
+The reproducibility chapter records the build and its artifact checks.

@@ -6,10 +6,10 @@ repository pipeline runs as Stage-02 analysis scripts, in lexicographic order:
 validates; `10_generate_figures.py` writes the halftone scenes and charts to
 `output/figures/`; and `20_render_newspaper.py` renders the twelve pages to
 `output/pdf/the-triplicate.pdf` and emits a machine-readable render report
-(`output/data/render_report.json`) plus a human summary. The render is
-deterministic — the canvas is opened in ReportLab’s `invariant` mode and the
-figures are drawn from fixed procedural recipes — so the same content yields the
-same bytes.
+(`output/data/render_report.json`) plus a human summary. ReportLab opens the canvas in `invariant` mode. The native repeat-render
+test compares two PDF byte streams with the same edition, installed fonts,
+artwork, runtime and configuration. A different font inventory can change
+line fitting and output, so report the resolved faces when comparing builds.
 
 Correctness is established two ways. A `pytest` suite exercises the pure logic
 (geometry, configuration, content loaders, typography, figure generation) and

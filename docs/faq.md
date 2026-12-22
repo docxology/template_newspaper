@@ -13,7 +13,7 @@ across twelve pages. If the engine can do a newspaper, it can do a report.
 
 **Why ReportLab and not HTML/CSS (WeasyPrint)?**
 Pure Python, no system (pango/cairo) dependencies, and exact frame/rule control.
-The newspaper PDF builds anywhere Python runs.
+Build the newspaper PDF in the [prepared quickstart environment](quickstart.md#prerequisites).
 
 **Can I make a 4-page or 24-page paper?**
 Yes. The `pages:` list in `content/edition.yaml` sets the count; the engine

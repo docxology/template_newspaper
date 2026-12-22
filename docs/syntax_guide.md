@@ -44,10 +44,11 @@ The render loader converts scalar settings before checking page size, numeric
 bounds and the output name. Use YAML booleans for `draft_grid` and `spot_color`.
 A quoted value such as `"false"` is a nonempty string and is treated as true.
 
-Page filenames must be non-empty relative paths that resolve inside
-`content/pages/`; the loader rejects absolute paths, `..` escapes, symlinked
-files outside that directory, duplicate file references, and missing files.
-The page numbers in the referenced files must be unique positive integers.
+Write portable page filenames relative to `content/pages/`. Each must
+resolve to a distinct existing file under that directory. See the
+[loader contract](reference/edition_inputs.md#loader-contract) for error
+behavior. The file list determines print order. Each folio is parsed as
+an integer and must be positive and unique within the edition.
 
 ## `content/pages/<name>.yaml`
 
@@ -57,7 +58,7 @@ section: "A"               # section letter (folio: A1, A2, ...)
 department: "Front Page"   # printed in the section banner (inside pages)
 template: "front"          # front | standard | opinion | feature | classified
 columns: 4                 # number of MAIN columns (rail is extra)
-rail_enabled: true         # optional; usually implied by presence of `rail:`
+rail_enabled: true         # optional; defaults to true if rail is a list
 
 rail:                      # optional — items for the narrow left rail
   - { box: index, ... }

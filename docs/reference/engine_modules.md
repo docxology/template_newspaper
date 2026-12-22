@@ -1,27 +1,21 @@
-# `template_newspaper/src/newspaper/`
+# Engine module map
 
-The newspaper layout engine — *The Triplicate*. A small ReportLab pipeline that
-turns a data-only edition (`content/`) into a print-ready PDF. Each module has
-one responsibility; the analysis scripts in `scripts/` delegate here so the
-render is testable without shell logic.
+The local [specimen scripts](scripts.md) call the layout package to build
+*The Triplicate* from a data-only edition. The public entry points are
+listed in the [API guide](../api/README.md).
 
-## Files
-
-| File | Role |
+| Module | Role |
 | --- | --- |
-| `__init__.py` | Package exports for the layout engine. |
-| `geometry.py` | Page and column geometry — trim, margins, `ColumnGrid` (pure arithmetic, no rendering import). |
-| `content.py` | Editorial content model (`Edition`, `Page`, `Story`, `Box`, `Figure`, `Block`) and strict YAML loaders. |
-| `config.py` | Typed, strict access to the render configuration (trim, columns, rail, gutter). |
-| `typography.py` | Font registration and the paragraph stylesheet. |
-| `components.py` | Flowable builders — headline, byline, body, drop cap, pull quote, ruled box, table, figure. |
-| `furniture.py` | Drawn (not flowed) elements — nameplate, section banner, folio, column rules, spanning headline. |
-| `layout.py` | Page composition — build column frames and pour flowables; reports over-set pages. |
-| `figures.py` | Figure generation — halftone "engravings" and grayscale newspaper charts. |
-| `engine.py` | Top-level render — fonts, stylesheet, canvas, per-page render, PDF + render report. |
+| [`geometry.py`](../../src/newspaper/geometry.py) | Pure page and column geometry, including `ColumnGrid`. |
+| [`content.py`](../../src/newspaper/content.py) | Typed edition, page, story, block, box, figure, and ad records, plus YAML loading. |
+| [`config.py`](../../src/newspaper/config.py) | Render settings and their validation. |
+| [`typography.py`](../../src/newspaper/typography.py) | Font registration and paragraph styles. |
+| [`components.py`](../../src/newspaper/components.py) | Flowables for stories, boxes, tables, and figures. |
+| [`furniture.py`](../../src/newspaper/furniture.py) | Canvas-drawn nameplates, section banners, folios, rules, and spanning headlines. |
+| [`layout.py`](../../src/newspaper/layout.py) | Column frames, content flow, and per-page layout results. |
+| [`figures.py`](../../src/newspaper/figures.py) | Halftone illustrations and grayscale charts produced separately from the PDF render. |
+| [`engine.py`](../../src/newspaper/engine.py) | Font setup, page rendering, PDF output, and a `RenderResult` for the caller. |
 
-## See Also
-
-- [`../../content/README.md`](edition_inputs.md) — the edition this engine renders
-- [`../../docs/manuscript/02_engine_architecture.md`](../manuscript/02_engine_architecture.md) — architecture and method
-- [`AGENTS.md`](../../src/newspaper/AGENTS.md) — source-layer editing rules
+See the [descriptive manuscript](../manuscript/02_engine_architecture.md)
+for the rendering design and the [source editing rules](../../src/newspaper/AGENTS.md)
+for changes to the engine.

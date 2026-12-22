@@ -8,14 +8,16 @@ A newspaper page has two kinds of element:
    section banner, the folio, the hairline rules between columns, and the
    spanning lead headline. These are *drawn* on the canvas.
 2. **Body** — the prose, which must wrap and *flow* down one column and into the
-   next, splitting paragraphs as needed.
+   next, moving whole flowables in order.
 
 The engine draws the furniture first. Crucially, the furniture functions
 **return the y-coordinate at which the column grid may begin**, so the flowed
 body always clears the masthead/headline above it. Then the body flows through
-ReportLab `Frame`s via `Frame.addFromList`, which handles paragraph splitting
-across columns. This split is what lets a headline span four columns sit above
-body text that flows beneath it — something a pure document-template cannot do.
+ReportLab `Frame`s via `Frame.addFromList`. If the next flowable does not fit
+its current frame, it is offered whole to the next frame. Component builders
+keep headings with opening content, and the renderer reports any flowables
+left after the final frame as overset. Drawing furniture before flowing copy
+lets a spanning headline sit above the columns it spans.
 
 ```
             ┌───────────────────────── content box ─────────────────────────┐

@@ -187,8 +187,7 @@ src/newspaper/
 The layout strategy is a **hybrid**: fixed *furniture* (nameplate, spanning lead
 headline, section banners, folios, hairline column rules) is drawn directly on
 the canvas, establishing where the column grid begins; the body content then
-*flows* through ReportLab column frames, which split paragraphs across columns
-automatically. An optional narrow **rail** carries the front-page index and
+*flows* through ReportLab column frames as whole flowables in column order. An optional narrow **rail** carries the front-page index and
 weather. See the [architecture](docs/architecture.md), [interfaces](docs/api/README.md), and [documentation index](docs/README.md).
 
 ---
@@ -213,10 +212,10 @@ Run the source tests with the prepared environment described in the
 90% with branch coverage enabled. After layout or edition changes, inspect the
 rasterized newspaper as described in the [visual check](docs/quickstart.md#inspect-it-like-the-engines-authors-do).
 
-> *The Triplicate* is a real newspaper (founded 1879, Crescent City, CA, and
-> named for the three copies of its first press run). This is a **template
-> edition**: the masthead is homage, but every story, byline, name and event in
-> the content files is illustrative and fictional.
+> The masthead pays homage to Crescent City’s *Del Norte Triplicate*.
+> [Cal Poly Humboldt’s newspaper history](https://www.humboldt.edu/special-collections/northwestern-california-newspapers-del-norte-region)
+> dates the formation of that title to 1912 and traces one predecessor, the
+> *Del Norte Record*, to 1879. The specimen’s stories and bylines are fictional.
 
 ## Template integrity
 

@@ -3,10 +3,12 @@
 Start with the [quickstart](../quickstart.md) to build the specimen,
 run the native checks, or render the descriptive manuscript.
 
-- [Edition inputs](edition_inputs.md) and [page files](edition_pages.md)
-  describe the YAML that controls the printed edition.
-- [Engine source](source.md), [module inventory](engine_modules.md), and
-  [source style](source_style.md) explain the layout package.
+- [Edition input and loader contract](edition_inputs.md) explains how the
+  manifest is read. The [specimen page inventory](edition_pages.md) maps
+  folios to their tracked YAML and layout templates.
+- [Import boundaries](source.md) and the [engine module map](engine_modules.md)
+  explain the layout package. Follow the [source style](source_style.md)
+  when changing its implementation.
 - [Scripts](scripts.md) and [script conventions](script_conventions.md) cover
   the preflight, figure producer, and PDF renderer.
 - [Tests](tests.md) and [test patterns](test_patterns.md) describe the native

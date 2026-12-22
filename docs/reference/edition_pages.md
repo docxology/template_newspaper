@@ -1,33 +1,25 @@
-# `template_newspaper/content/pages/`
+# Specimen page files
 
-One YAML file per printed page, listed in print order by
-[`../edition.yaml`](../../content/edition.yaml). These files are pure data — the layout
-engine in [`../../src/newspaper/`](../../src/newspaper/) reads them; they contain
-no code. Edit them to change the paper.
+Each YAML page in [the edition manifest](../../content/edition.yaml)
+supplies a folio, department, template, and content items. The engine
+loads the pages in manifest order.
 
-## Files
+| Folio | Page file | Department | Template |
+| --- | --- | --- | --- |
+| 1 | [`00_front_page.yaml`](../../content/pages/00_front_page.yaml) | Front Page | `front` |
+| 2 | [`01_local_region.yaml`](../../content/pages/01_local_region.yaml) | Local & Region | `standard` |
+| 3 | [`02_government.yaml`](../../content/pages/02_government.yaml) | City & County | `standard` |
+| 4 | [`03_coast_environment.yaml`](../../content/pages/03_coast_environment.yaml) | Coast & Environment | `feature` |
+| 5 | [`04_opinion.yaml`](../../content/pages/04_opinion.yaml) | Opinion | `opinion` |
+| 6 | [`05_business_fishing.yaml`](../../content/pages/05_business_fishing.yaml) | Business & Fishing | `standard` |
+| 7 | [`06_community_arts.yaml`](../../content/pages/06_community_arts.yaml) | Community & Arts | `standard` |
+| 8 | [`07_sports.yaml`](../../content/pages/07_sports.yaml) | Sports | `standard` |
+| 9 | [`08_education.yaml`](../../content/pages/08_education.yaml) | Education & Schools | `standard` |
+| 10 | [`09_record_obituaries.yaml`](../../content/pages/09_record_obituaries.yaml) | Public Record & Obituaries | `standard` |
+| 11 | [`10_classifieds.yaml`](../../content/pages/10_classifieds.yaml) | Classifieds & Marketplace | `classified` |
+| 12 | [`11_weather_almanac.yaml`](../../content/pages/11_weather_almanac.yaml) | Weather & Almanac | `feature` |
 
-| File | Role |
-| --- | --- |
-| `00_front_page.yaml` | Front page: nameplate, lead story, above-the-fold furniture. |
-| `01_local_region.yaml` | Local and regional news. |
-| `02_government.yaml` | Government and civic affairs. |
-| `03_coast_environment.yaml` | Coast and environment. |
-| `04_opinion.yaml` | Opinion and editorial. |
-| `05_business_fishing.yaml` | Business and the fishing economy. |
-| `06_community_arts.yaml` | Community and arts. |
-| `07_sports.yaml` | Sports. |
-| `08_education.yaml` | Education. |
-| `09_record_obituaries.yaml` | The record and obituaries. |
-| `10_classifieds.yaml` | Classifieds. |
-| `11_weather_almanac.yaml` | Weather and almanac. |
-
-Each file declares a page template plus the stories, boxes, figures and tables
-that fill it. Unknown templates or box kinds are rejected at load time with an
-error naming the offending value and the allowed set.
-
-## See Also
-
-- [`../README.md`](edition_inputs.md) — the edition as data
-- [`../AGENTS.md`](../../content/AGENTS.md) — content editing rules
-- [`../../docs/syntax_guide.md`](../syntax_guide.md) — the complete page schema
+Unrecognized page templates and box kinds raise a load-time error that
+names the offending value and the allowed set. See the
+[page schema](../syntax_guide.md#contentpagesnameyaml) for item shapes
+and the [content editing rules](../../content/AGENTS.md) for source changes.

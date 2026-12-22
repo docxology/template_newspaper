@@ -1,20 +1,19 @@
-# src/ — the newspaper engine
+# Engine import boundaries
 
-The `newspaper` package renders a structured edition to a PDF. Modules, in
-dependency order:
+Use the [API guide](../api/README.md) for the seven package exports listed
+in the [initializer](../../src/newspaper/__init__.py). Use the
+[module map](engine_modules.md) to find the implementation that owns
+each part of the specimen build.
 
-| Module | Responsibility |
-|--------|----------------|
-| `geometry.py` | pure page/column arithmetic (no ReportLab) |
-| `typography.py` | font registration + paragraph stylesheet (the only font namer) |
-| `content.py` | typed content model + strict YAML loaders |
-| `config.py` | strict render configuration |
-| `figures.py` | halftone engravings (Pillow) + charts (Matplotlib) |
-| `components.py` | flowables: story, drop cap, box, table, pull quote, figure |
-| `furniture.py` | canvas drawing: nameplate, band, folio, rules, lead headline |
-| `layout.py` | column-frame construction + content flow |
-| `engine.py` | top-level render entry point |
+- `geometry` performs page and column arithmetic. `content` parses edition
+  data. `config` uses the geometry module for page dimensions.
+- `components` uses the content types and typography roles to construct
+  flowables. `furniture` uses content, geometry, and typography when drawing
+  fixed page elements. `layout` combines both for each page.
+- `engine` loads config and content for the convenience build, prepares
+  typography, iterates pages through `layout`, and returns the PDF result.
+  The figure producer writes assets before this path when the edition uses
+  generated figures.
 
-Public API: `from newspaper import build_and_render, render_edition,
-load_edition, load_newspaper_config`. See the [architecture guide](../architecture.md)
-and [module inventory](engine_modules.md).
+The [architecture guide](../architecture.md) explains the separation between
+fixed page elements and flowed content.

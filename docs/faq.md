@@ -1,9 +1,10 @@
 # FAQ
 
 **Is *The Triplicate* a real paper?**
-Yes — Crescent City, California's newspaper, founded 1879 and named for the three
-copies of its first press run. This project is a *template edition*: the masthead
-is homage, but every story, byline, name and event in `content/` is fictional.
+The masthead pays homage to Crescent City’s *Del Norte Triplicate*.
+[Cal Poly Humboldt’s newspaper history](https://www.humboldt.edu/special-collections/northwestern-california-newspapers-del-norte-region) dates
+that title’s formation to 1912 and the start of its predecessor, the *Del Norte
+Record*, to 1879. The stories and bylines in the specimen are fictional.
 
 **Why a newspaper?**
 It is the hardest, most legible test of a layout engine: mastheads, spanning

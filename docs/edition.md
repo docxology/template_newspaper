@@ -17,11 +17,9 @@ A **12-page US Tabloid (11″ × 17″) edition**, `output/pdf/the-triplicate.pd
 | A11 | Classifieds & Marketplace | Dense flowing ads, service/worship directories, display ads |
 | A12 | Weather & Almanac | 7-day chart, tide curve, regional/marine tables, long history feature, colophon |
 
-The preferred macOS faces are **Didot** for display, **Georgia**
-for text, and **Arial** for labels. Matplotlib's **STIXGeneral** is the next
-choice for body faces. ReportLab's Base-14 Times and Helvetica provide the
-final fallbacks. The A12 colophon names the display and text families used in
-the PDF.
+The native renderer tries Didot, Georgia, and Arial for the display, body,
+and label roles. See the [source style guide](reference/source_style.md)
+for the full candidate order and the role-specific Base-14 fallbacks.
 
 **Color & advertising.** The editorial type is monochrome by design, but the
 template fully supports **color**: color figures (any RGB PNG), a
@@ -29,5 +27,7 @@ color-capable **display-ad** system (logo, tint, accent, border styles) with
 worked examples on several pages, and an opt-in **spot color** for the masthead
 and section flags (`render.spot_color: true`).
 
-The masthead pays homage to the real Crescent City newspaper. The stories,
-bylines, names, and events in this specimen are illustrative and fictional.
+The masthead pays homage to Crescent City’s *Del Norte Triplicate*.
+[Cal Poly Humboldt’s newspaper history](https://www.humboldt.edu/special-collections/northwestern-california-newspapers-del-norte-region)
+dates that title’s formation to 1912 and traces one predecessor,
+the *Del Norte Record*, to 1879. The specimen’s stories and bylines are fictional.

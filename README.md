@@ -110,8 +110,8 @@ A **12-page US Tabloid (11″ × 17″) edition**, `output/pdf/the-triplicate.pd
 | A11 | Classifieds & Marketplace | Dense flowing ads, service/worship directories, display ads |
 | A12 | Weather & Almanac | 7-day chart, tide curve, regional/marine tables, long history feature, colophon |
 
-Typography: **Didot** display + **Georgia** text + Helvetica sans labels, with a
-graceful fall-back to ReportLab's base-14 fonts on machines that lack them.
+The default font candidates start with Didot, Georgia, and Arial for display, body, and labels.
+The [typography reference](docs/reference/source_style.md) lists the per-role candidates and fallbacks.
 
 **Color & advertising.** The editorial type is monochrome by design, but the
 template fully supports **color**: color figures (any RGB PNG), a

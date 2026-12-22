@@ -1,6 +1,8 @@
 # template_newspaper TODO
 
-This backlog is future-only. Completed validation and dated review evidence are preserved in
+The [repository backlog](../TODO.md) is the active implementation tracker.
+This documentation copy records local maintenance requirements and reference context.
+Completed validation and dated review evidence are preserved in
 [`docs/maintenance/exemplar-backlog-history.md`](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/maintenance/exemplar-backlog-history.md)
 or in source-owned generated receipts. Each active row must retain a stable ID, size, dependency,
 next action, proving artifact, acceptance command, and negative control; absence of an owner or external receipt
@@ -24,7 +26,7 @@ keeps a capability blocked rather than silently promoting it.
 
 ## Configurable-surface gaps
 
-- Keep `docs/manuscript/config.yaml.example` aligned with publication metadata and render toggles.
+- Keep the [manuscript config example](manuscript/config.yaml.example) aligned with publication metadata and render toggles.
 - A minimal one-page fork schema example is required in the same row if
   `content/edition.yaml` ever gains required fields.
 
@@ -33,7 +35,7 @@ keeps a capability blocked rather than silently promoting it.
 - Keep README and docs clear that the newspaper PDF is produced by project scripts, while the manuscript PDF is produced by the monorepo renderer.
 - Link any new content schema fields from `docs/syntax_guide.md` and the README quick-start.
 - Keep the typography guidance aligned with `register_fonts()`, including
-  the packaged body fallback and the final Base-14 choices.
+  the per-role installed candidates and final Base-14 choices.
 
 ## Current test and validator contract
 
@@ -41,10 +43,9 @@ keeps a capability blocked rather than silently promoting it.
   `infrastructure.core.pipeline.artifacts.snapshot_current_artifact_manifest`
   is the stable single-stage refresh path.
 - Keep the no-mocks typography checks tied to the fonts installed for each run.
-  Locked Linux tests exercise the packaged STIXGeneral body path and Base-14
-  display and sans faces. An explicit Base-14 specimen test exercises layout
-  with those faces. Successful Georgia registration and the missing-Matplotlib
-  return were outside the locked Linux run's coverage.
+  The explicit Base-14 specimen test checks layout with Times and Helvetica.
+  Installed-face registration varies with the runtime and font inventory. See
+  the [per-role candidates](reference/source_style.md) when comparing runs.
 
 ## Minor upcoming
 

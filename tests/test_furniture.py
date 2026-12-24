@@ -7,6 +7,8 @@ font-size scaling triggered by a long paper name.
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 
 from newspaper import furniture
 from newspaper.config import NewspaperConfig
@@ -217,3 +219,63 @@ def test_lead_headline_with_descender_and_deck_renders_and_fits(tmp_path) -> Non
     result = render_edition(edition, NewspaperConfig(), project_root=tmp_path, output_path=out, fonts=_base14())
     assert result.page_count == 1
     assert out.exists()
+
+
+# ---------------------------------------------------------------------------
+# Escaping on the canvas-drawn furniture path
+# ---------------------------------------------------------------------------
+
+
+def test_furniture_escapes_angle_brackets_in_lead_and_department(tmp_path) -> None:
+    """Literal ``<``/``>`` in furniture-bound YAML must render as text, not be
+    parsed as ReportLab markup."""
+    lead = Story(
+        headline="County budget: $5M < $6M",
+        kicker="Budget < Watch",
+        deck="Spending is > forecast.",
+        level="lead",
+        body=[Block("p", "The council weighed 5 < 10 options.")],
+    )
+    front = Page(number=1, template="front", columns=3, lead=lead, main_items=[])
+    inside = Page(
+        number=2,
+        template="standard",
+        department="Local < Region",
+        columns=3,
+        main_items=[
+            Story(
+                headline="Second story",
+                level="secondary",
+                body=[Block("p", "Body text.")],
+            )
+        ],
+    )
+    edition = Edition(
+        nameplate="T&T",
+        city="C&C",
+        state="S<S",
+        date="D>D",
+        motto="Truth > rumor",
+        established="1879 < 1900",
+        weather_strip="TODAY: 5 < 10\nTOMORROW: 10 > 5",
+        pages=[front, inside],
+    )
+    out = tmp_path / "escaped_furniture.pdf"
+    result = render_edition(edition, NewspaperConfig(), project_root=tmp_path, output_path=out, fonts=_base14())
+    assert result.page_count == 2
+    assert result.all_pages_fit
+    assert out.exists()
+
+    pdftotext = shutil.which("pdftotext")
+    if pdftotext is None:
+        return
+    text = subprocess.run(
+        [pdftotext, "-layout", str(out), "-"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert "County budget: $5M < $6M" in text
+    assert "LOCAL < REGION" in text
+    assert "Truth > rumor" in text
+    assert "TODAY: 5 < 10" in text

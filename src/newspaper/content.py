@@ -375,13 +375,19 @@ def _parse_page(raw: dict[str, Any]) -> Page:
     except (TypeError, ValueError) as exc:
         raise ValueError(f"page 'number' must be an integer, got {raw['number']!r}") from exc
 
+    rail_enabled = raw.get("rail_enabled", isinstance(raw.get("rail"), list))
+    if not isinstance(rail_enabled, bool):
+        raise ValueError(
+            f"page {number}: 'rail_enabled' must be a boolean (true or false), got {rail_enabled!r}"
+        )
+
     return Page(
         number=number,
         section=str(raw.get("section", "A")),
         department=str(raw.get("department", "")),
         template=str(raw.get("template", "standard")),
         columns=int(raw.get("columns", 5)),
-        rail=bool(raw.get("rail_enabled", isinstance(raw.get("rail"), list))),
+        rail=rail_enabled,
         lead=lead,
         rail_items=rail_items,
         main_items=main_items,

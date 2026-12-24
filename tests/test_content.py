@@ -267,6 +267,17 @@ def test_parse_page_rail_enabled_key() -> None:
     assert page.rail_items == []
 
 
+def test_parse_page_rail_enabled_false() -> None:
+    page = _parse_page({"number": 2, "rail_enabled": False, "main": []})
+    assert page.rail is False
+
+
+def test_parse_page_rejects_non_bool_rail_enabled() -> None:
+    """A quoted YAML string must not be truthiness-coerced into an enabled rail."""
+    with pytest.raises(ValueError, match="rail_enabled"):
+        _parse_page({"number": 2, "rail_enabled": "false", "main": []})
+
+
 def test_parse_page_rejects_non_list_content_sections() -> None:
     with pytest.raises(ValueError, match="'rail' must be a list"):
         _parse_page({"number": 1, "rail": "not-a-list", "main": []})

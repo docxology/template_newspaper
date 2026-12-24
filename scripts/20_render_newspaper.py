@@ -5,9 +5,11 @@ Loads ``content/`` and renders the full edition to ``output/pdf/<basename>.pdf``
 then writes a machine-readable render report to ``output/data/render_report.json``
 and a human summary to ``output/reports/render_summary.txt``. A non-empty overset
 (content that did not fit a page) **fails the stage by default** so dropped copy
-can never pass silently — this is the engine's core correctness contract. Pass
-``--allow-overset`` to downgrade it to a warning. Output paths are printed to
-stdout for pipeline manifest collection.
+can never pass silently — this is the engine's core correctness contract. Any
+structural ``layout_issues`` also fail the stage by default, because
+``RenderResult.all_pages_fit`` is false when either is present. Pass
+``--allow-overset`` or ``--allow-layout-issues`` to downgrade each to a warning.
+Output paths are printed to stdout for pipeline manifest collection.
 """
 
 from __future__ import annotations
@@ -32,6 +34,11 @@ def main(argv: list[str] | None = None) -> int:
         "--allow-overset",
         action="store_true",
         help="Downgrade over-set pages from a hard failure to a warning (default fails closed).",
+    )
+    parser.add_argument(
+        "--allow-layout-issues",
+        action="store_true",
+        help="Downgrade structural layout issues from a hard failure to a warning (default fails closed).",
     )
     args = parser.parse_args(argv)
 
@@ -59,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
         summary.append("OVERSET PAGES (content did not fit):")
         for page, n in sorted(result.oversets.items()):
             summary.append(f"  page {page}: {n} flowable(s) dropped")
+    if result.layout_issues:
+        summary.append("LAYOUT ISSUES (structural):")
+        for page, issues in sorted(result.layout_issues.items()):
+            for issue in issues:
+                summary.append(f"  page {page}: {issue}")
     (reports_dir / "render_summary.txt").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
     # Print output paths to stdout for pipeline manifest collection.
@@ -69,6 +81,7 @@ def main(argv: list[str] | None = None) -> int:
     if result.page_count == 0:
         logger.error("No pages rendered.")
         return 1
+    failed = False
     if result.oversets:
         logger.warning("Over-set pages: %s", result.oversets)
         if not args.allow_overset:
@@ -76,8 +89,16 @@ def main(argv: list[str] | None = None) -> int:
                 "Over-set pages present — failing closed so dropped copy cannot ship "
                 "silently. Re-run with --allow-overset to override."
             )
-            return 1
-    return 0
+            failed = True
+    if result.layout_issues:
+        logger.warning("Layout issues: %s", result.layout_issues)
+        if not args.allow_layout_issues:
+            logger.error(
+                "Structural layout issues present — failing closed so an invalid layout "
+                "cannot pass silently. Re-run with --allow-layout-issues to override."
+            )
+            failed = True
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

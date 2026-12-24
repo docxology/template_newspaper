@@ -66,10 +66,38 @@ def test_spot_enabled_with_valid_hex_returns_color() -> None:
     assert spot is not None
 
 
-def test_spot_enabled_with_invalid_hex_returns_none() -> None:
-    """An unparseable hex string falls back to None gracefully (no crash)."""
-    spot = NewspaperConfig(spot_color=True, spot_hex="not-a-hex-color").spot()
-    assert spot is None
+def test_spot_enabled_with_invalid_hex_raises() -> None:
+    """An enabled spot color must name a #RRGGBB value instead of silently
+    falling back to ink black."""
+    with pytest.raises(ValueError, match="spot_hex"):
+        NewspaperConfig(spot_color=True, spot_hex="not-a-hex-color")
+
+
+def test_spot_enabled_with_short_hex_raises() -> None:
+    with pytest.raises(ValueError, match="#RRGGBB"):
+        NewspaperConfig(spot_color=True, spot_hex="#9E1B3")
+
+
+def test_spot_disabled_ignores_invalid_hex() -> None:
+    """Disabled spot color returns None without validating spot_hex."""
+    cfg = NewspaperConfig(spot_color=False, spot_hex="not-a-hex-color")
+    assert cfg.spot() is None
+
+
+def test_from_dict_accepts_real_booleans() -> None:
+    cfg = NewspaperConfig.from_dict(
+        {"render": {"draft_grid": True, "spot_color": True, "spot_hex": "#9E1B32"}}
+    )
+    assert cfg.draft_grid is True
+    assert cfg.spot_color is True
+
+
+def test_from_dict_rejects_quoted_string_booleans() -> None:
+    """Quoted YAML strings like "false" must not be coerced to True."""
+    with pytest.raises(ValueError, match="draft_grid"):
+        NewspaperConfig.from_dict({"render": {"draft_grid": "false"}})
+    with pytest.raises(ValueError, match="spot_color"):
+        NewspaperConfig.from_dict({"render": {"spot_color": "true"}})
 
 
 def test_load_from_real_content(content_dir) -> None:

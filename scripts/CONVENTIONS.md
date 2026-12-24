@@ -10,5 +10,6 @@
   else stdlib.
 - **Artifacts:** write only under `output/`. Emit a machine-readable report
   (`output/data/*.json`) alongside human output.
-- **Failure:** loud and non-zero; `20_render_newspaper.py` fails on over-set by
-  default (`--allow-overset` downgrades it to a warning).
+- **Failure:** loud and non-zero; `20_render_newspaper.py` fails on over-set or
+  structural layout issues by default (`--allow-overset` and
+  `--allow-layout-issues` downgrade each to a warning).

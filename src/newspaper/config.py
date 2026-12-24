@@ -10,6 +10,7 @@ assert on substrings of these messages.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,15 @@ from typing import Any
 import yaml
 
 from .geometry import INCH, PageGeometry
+
+_SPOT_HEX_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+
+
+def _parse_bool(value: Any, key: str) -> bool:
+    """Accept only real YAML booleans; quoted strings like ``"false"`` fail loudly."""
+    if not isinstance(value, bool):
+        raise ValueError(f"render.{key} must be a boolean (true or false), got {value!r}")
+    return value
 
 _KNOWN_RENDER_KEYS: frozenset[str] = frozenset(
     {
@@ -67,6 +77,8 @@ class NewspaperConfig:
             raise ValueError(f"rail_inches must be > 0, got {self.rail_inches}")
         if not self.output_basename:
             raise ValueError("output_basename must be non-empty")
+        if self.spot_color and (not isinstance(self.spot_hex, str) or not _SPOT_HEX_RE.fullmatch(self.spot_hex)):
+            raise ValueError(f"spot_hex must be a #RRGGBB color when spot_color is enabled, got {self.spot_hex!r}")
 
     def geometry(self) -> PageGeometry:
         """Build the :class:`PageGeometry` for the configured trim size."""
@@ -99,8 +111,8 @@ class NewspaperConfig:
             gutter_inches=float(render.get("gutter_inches", 0.16)),
             rail_inches=float(render.get("rail_inches", 1.55)),
             figures_dir=str(render.get("figures_dir", "output/figures")),
-            draft_grid=bool(render.get("draft_grid", False)),
-            spot_color=bool(render.get("spot_color", False)),
+            draft_grid=_parse_bool(render.get("draft_grid", False), "draft_grid"),
+            spot_color=_parse_bool(render.get("spot_color", False), "spot_color"),
             spot_hex=str(render.get("spot_hex", "#9E1B32")),
         )
 
@@ -110,11 +122,7 @@ class NewspaperConfig:
             return None
         from reportlab.lib.colors import HexColor
 
-        try:
-            color: object = HexColor(self.spot_hex)
-            return color
-        except Exception:  # noqa: BLE001 - final handler: broad by design so any parse/IO/asset failure falls back gracefully; narrowing would create silent gaps
-            return None
+        return HexColor(self.spot_hex)
 
 
 def load_newspaper_config(content_dir: Path | str) -> NewspaperConfig:

@@ -18,6 +18,7 @@ from reportlab.lib.styles import StyleSheet1
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Frame, Paragraph
 
+from .components import _esc
 from .content import Edition, Page, Story
 from .geometry import ColumnGrid, PageGeometry
 from .typography import INK, MUTED, Fonts
@@ -110,16 +111,16 @@ def draw_nameplate(
         c.restoreState()
 
     _draw_ear(
-        f"<b>ESTABLISHED {edition.established}</b><br/>{edition.city}<br/>{edition.state}",
+        f"<b>ESTABLISHED {_esc(edition.established)}</b><br/>{_esc(edition.city)}<br/>{_esc(edition.state)}",
         left,
     )
     if edition.weather_strip:
-        _draw_ear(edition.weather_strip.replace("\n", "<br/>"), right - ear_w)
+        _draw_ear(_esc(edition.weather_strip).replace("\n", "<br/>"), right - ear_w)
 
     # Advance below the descenders with generous breathing room.
     y = baseline - size * 0.24 - 12
     if edition.motto:
-        motto = Paragraph(edition.motto, styles["Motto"])
+        motto = Paragraph(_esc(edition.motto), styles["Motto"])
         y -= _draw_top(c, motto, left, y, width)
     y -= 9
 
@@ -174,7 +175,7 @@ def draw_section_band(
     c.restoreState()
 
     label_style = styles["SectionLabel"].clone("SpotSection", textColor=spot) if spot else styles["SectionLabel"]
-    label = Paragraph((page.department or "").upper(), label_style)
+    label = Paragraph(_esc((page.department or "").upper()), label_style)
     lh = float(label.wrapOn(c, geom.content_width * 0.7, 40)[1])
     label.drawOn(c, left, y - lh)
     y -= max(lh, 14) + 3
@@ -232,18 +233,18 @@ def draw_lead_headline(
     """Draw the spanning lead kicker + headline + deck; return consumed height."""
     consumed = 0.0
     if story.kicker:
-        kick = Paragraph(story.kicker.upper(), styles["Kicker"].clone("LeadKicker", fontSize=10, alignment=1))
+        kick = Paragraph(_esc(story.kicker.upper()), styles["Kicker"].clone("LeadKicker", fontSize=10, alignment=1))
         consumed += _draw_top(c, kick, x, top_y - consumed, width)
         consumed += 1
     head = Paragraph(
-        story.headline,
+        _esc(story.headline),
         styles["HeadlineLead"].clone("LeadHead", alignment=1, leading=LEAD_HEAD_LEADING),
     )
     consumed += _draw_top(c, head, x, top_y - consumed, width)
     consumed += LEAD_HEAD_GAP
     if story.deck:
         deck = Paragraph(
-            story.deck,
+            _esc(story.deck),
             styles["Deck"].clone("LeadDeck", alignment=1, fontSize=13.5, leading=LEAD_DECK_LEADING),
         )
         # centre the deck on a narrower measure for an elegant inverted pyramid

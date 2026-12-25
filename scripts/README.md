@@ -13,7 +13,7 @@ wires engine functions to the filesystem; all logic lives in `src/newspaper/`.
 ```bash
 python scripts/00_preflight.py
 python scripts/10_generate_figures.py
-python scripts/20_render_newspaper.py            # fails on over-set or layout issues by default; --allow-overset / --allow-layout-issues downgrade to warnings
+python scripts/20_render_newspaper.py            # fails on over-set, layout issues, or missing images by default; --allow-overset / --allow-layout-issues / --allow-missing-images downgrade to warnings
 ```
 
 They run standalone (dev) and under `./run.sh --project templates/template_newspaper --pipeline`.

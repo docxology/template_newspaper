@@ -140,8 +140,9 @@ open output/pdf/the-triplicate.pdf
 
 The candidate SDK is not assumed published on PyPI. The engine uses ReportLab
 without an external PDF compiler; `pdftoppm` is a separate visual-review tool.
-Ruff and mypy are not in this project's `dev` extra: use the monorepo toolchain
-or prepare them explicitly rather than treating their absence as a layout pass.
+Ruff and mypy are not in this project's `dev` extra: the prepared development
+environment (or monorepo toolchain) provides them; do not treat their absence
+as a layout pass.
 
 Or render programmatically:
 
@@ -209,10 +210,10 @@ different title.
 ## Tests & quality
 
 ```bash
-uv run pytest                          # full suite
-uv run pytest --cov=newspaper          # gate: 90% branch coverage; live baseline: docs/_generated/COUNTS.md
-uv run ruff check src scripts tests       # clean
-uv run mypy src/newspaper              # clean
+.venv/bin/python -m pytest                          # full suite
+.venv/bin/python -m pytest --cov=newspaper          # gate: 90% branch coverage
+.venv/bin/python -m ruff check src scripts tests    # clean
+.venv/bin/python -m mypy src/newspaper              # clean
 ```
 
 > *The Triplicate* is a real newspaper (founded 1879, Crescent City, CA, and

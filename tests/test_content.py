@@ -15,8 +15,8 @@ from newspaper.content import (
     Story,
     _parse_ad,
     _parse_block,
-    _parse_box,
     _parse_body,
+    _parse_box,
     _parse_figure,
     _parse_item,
     _parse_page,
@@ -109,6 +109,16 @@ def test_parse_story_requires_mapping_and_headline() -> None:
         _parse_story("not-a-story")  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="story requires a 'headline'"):
         _parse_story({})
+
+
+def test_parse_story_drop_cap_accepts_only_real_booleans() -> None:
+    assert _parse_story({"headline": "H", "drop_cap": True}).drop_cap is True
+    assert _parse_story({"headline": "H", "drop_cap": False}).drop_cap is False
+    assert _parse_story({"headline": "H"}).drop_cap is False
+    with pytest.raises(ValueError, match="drop_cap"):
+        _parse_story({"headline": "H", "drop_cap": "false"})
+    with pytest.raises(ValueError, match="drop_cap"):
+        _parse_story({"headline": "H", "drop_cap": 1})
 
 
 def test_parse_box_requires_mapping_and_discriminator() -> None:
@@ -349,7 +359,7 @@ def test_load_edition_missing_page_file_raises(tmp_path) -> None:
         "pages": ["ghost.yaml"],
     }
     (tmp_path / "edition.yaml").write_text(yaml.dump(manifest), encoding="utf-8")
-    with pytest.raises(FileNotFoundError, match="ghost.yaml"):
+    with pytest.raises(FileNotFoundError, match=r"ghost\.yaml"):
         load_edition(tmp_path)
 
 

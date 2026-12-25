@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from newspaper.content import Block, Box, Edition, Figure, Page, Story
 from newspaper.config import NewspaperConfig
+from newspaper.content import Block, Box, Edition, Figure, Page, Story
 from newspaper.engine import RenderResult, build_and_render, render_edition
 
 
@@ -18,8 +18,8 @@ def _read_pdf_page_count(path: Path) -> int:
 
 def test_render_real_edition(project_root, tmp_path) -> None:
     out = tmp_path / "triplicate.pdf"
-    from newspaper.content import load_edition
     from newspaper.config import load_newspaper_config
+    from newspaper.content import load_edition
 
     edition = load_edition(project_root / "content")
     config = load_newspaper_config(project_root / "content")
@@ -39,8 +39,8 @@ def test_render_real_edition(project_root, tmp_path) -> None:
 
 def test_render_edition_accepts_str_output_path(project_root, tmp_path) -> None:
     """`render_edition` accepts a str output_path symmetrically with `build_and_render`."""
-    from newspaper.content import load_edition
     from newspaper.config import load_newspaper_config
+    from newspaper.content import load_edition
 
     out = tmp_path / "triplicate.pdf"
     edition = load_edition(project_root / "content")
@@ -54,8 +54,8 @@ def test_render_with_base14_fallback_fonts_still_fits(project_root, tmp_path) ->
     """Cross-platform guarantee (no mocks): rendering with the base-14 fallback
     Fonts (what a machine lacking the macOS faces resolves to) still produces a
     12-page paper with no over-set — the 'structurally identical' claim, tested."""
-    from newspaper.content import load_edition
     from newspaper.config import load_newspaper_config
+    from newspaper.content import load_edition
     from newspaper.typography import Fonts
 
     base14 = Fonts(

@@ -96,7 +96,7 @@ class NewspaperConfig:
         return self.rail_inches * INCH
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "NewspaperConfig":
+    def from_dict(cls, data: dict[str, Any]) -> NewspaperConfig:
         """Process from dict."""
         render = data.get("render") or {}
         if not isinstance(render, dict):

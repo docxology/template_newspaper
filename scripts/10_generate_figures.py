@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _bootstrap import get_logger, project_root, setup_paths  # noqa: E402
+from _bootstrap import get_logger, project_root, setup_paths
 
 setup_paths()
 logger = get_logger("newspaper.figures")

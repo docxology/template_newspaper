@@ -49,7 +49,7 @@ def _hex(value: str, default: Color) -> Color:
         return default
     try:
         return HexColor(value)
-    except Exception:  # noqa: BLE001 - final handler: broad by design so any parse/IO/asset failure falls back gracefully; narrowing would create silent gaps
+    except Exception:  # broad by design: any parse/IO/asset failure falls back gracefully
         return default
 
 
@@ -153,8 +153,20 @@ def _resolve_image_path(path: str, project_root: Path) -> Path | None:
     return candidate if candidate.exists() else None
 
 
-def figure_flowables(fig: Figure, width: float, styles: StyleSheet1, project_root: Path) -> list[Flowable]:
-    """Build a photo/illustration block with cutline, scaled to ``width``."""
+def figure_flowables(
+    fig: Figure,
+    width: float,
+    styles: StyleSheet1,
+    project_root: Path,
+    *,
+    missing_images: list[str] | None = None,
+) -> list[Flowable]:
+    """Build a photo/illustration block with cutline, scaled to ``width``.
+
+    When ``missing_images`` is supplied, the path of any figure that cannot be
+    resolved or decoded is appended to it alongside the placeholder fallback so
+    the render gate can report the missing asset.
+    """
     out: list[Flowable] = []
     resolved = _resolve_image_path(fig.path, project_root)
     if resolved is not None:
@@ -168,6 +180,8 @@ def figure_flowables(fig: Figure, width: float, styles: StyleSheet1, project_roo
             # Decoder and file errors use the documented missing-photo fallback.
             resolved = None
     if resolved is None:
+        if missing_images is not None:
+            missing_images.append(fig.path)
         placeholder = Table([[Paragraph("photo", styles["Caption"])]], colWidths=[width], rowHeights=[fig.height])
         placeholder.setStyle(
             TableStyle(
@@ -243,6 +257,7 @@ def story_flowables(
     measure: float,
     project_root: Path,
     include_headline: bool = True,
+    missing_images: list[str] | None = None,
 ) -> list[Flowable]:
     """Build the full flowable sequence for a story.
 
@@ -259,7 +274,7 @@ def story_flowables(
         if story.deck:
             out.append(Paragraph(_esc(story.deck), styles["Deck"]))
     if story.figure is not None:
-        out.extend(figure_flowables(story.figure, measure, styles, project_root))
+        out.extend(figure_flowables(story.figure, measure, styles, project_root, missing_images=missing_images))
     if story.byline:
         out.append(Paragraph(html.escape(story.byline), styles["Byline"]))
         out.append(hairline(0.4, MUTED, space_before=1, space_after=3))
@@ -401,7 +416,15 @@ def box_flowables(box: Box, styles: StyleSheet1, fonts: Fonts, *, width: float) 
     return [boxed, Spacer(1, 7)]
 
 
-def ad_flowables(ad: Ad, styles: StyleSheet1, fonts: Fonts, *, width: float, project_root: Path) -> list[Flowable]:
+def ad_flowables(
+    ad: Ad,
+    styles: StyleSheet1,
+    fonts: Fonts,
+    *,
+    width: float,
+    project_root: Path,
+    missing_images: list[str] | None = None,
+) -> list[Flowable]:
     """Build a color-capable display advertisement.
 
     Supports a background tint, an accent (border + sponsor) color, an optional
@@ -433,6 +456,7 @@ def ad_flowables(ad: Ad, styles: StyleSheet1, fonts: Fonts, *, width: float, pro
 
     if ad.graphic:
         resolved = _resolve_image_path(ad.graphic, project_root)
+        loaded = False
         if resolved is not None:
             try:
                 img = Image(str(resolved))
@@ -443,8 +467,11 @@ def ad_flowables(ad: Ad, styles: StyleSheet1, fonts: Fonts, *, width: float, pro
                 img.hAlign = "CENTER"
                 inner.append(img)
                 inner.append(Spacer(1, 4))
+                loaded = True
             except (OSError, TypeError, ValueError, ZeroDivisionError):
                 pass
+        if not loaded and missing_images is not None:
+            missing_images.append(ad.graphic)
 
     inner.append(
         Paragraph(
@@ -530,11 +557,11 @@ def ad_flowables(ad: Ad, styles: StyleSheet1, fonts: Fonts, *, width: float, pro
 
 
 __all__ = [
-    "hairline",
-    "pull_quote",
-    "figure_flowables",
-    "story_flowables",
+    "ad_flowables",
     "box_flowables",
     "classified_flowables",
-    "ad_flowables",
+    "figure_flowables",
+    "hairline",
+    "pull_quote",
+    "story_flowables",
 ]

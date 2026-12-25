@@ -24,8 +24,8 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+import matplotlib.pyplot as plt
+from PIL import Image, ImageDraw, ImageFilter
 
 INK = 12  # near-black gray level
 
@@ -380,7 +380,7 @@ def ad_festival_banner(width: int = 720, height: int = 240) -> Image.Image:
 # ---------------------------------------------------------------------------
 
 
-def _newsprint_axes(ax: "plt.Axes") -> None:
+def _newsprint_axes(ax: plt.Axes) -> None:
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
     for spine in ("left", "bottom"):
@@ -400,7 +400,7 @@ def weather_chart(path: Path) -> Path:
     ax.fill_between(days, lows, highs, color="0.82", zorder=1)
     ax.plot(days, highs, color="0.10", lw=1.6, marker="o", ms=3, zorder=3, label="High")
     ax.plot(days, lows, color="0.45", lw=1.4, marker="o", ms=3, ls="--", zorder=3, label="Low")
-    for x, hi, lo in zip(range(len(days)), highs, lows):
+    for x, hi, lo in zip(range(len(days)), highs, lows, strict=True):
         ax.annotate(
             f"{hi}°",
             (x, hi),
@@ -457,7 +457,7 @@ def crab_landings_chart(path: Path) -> Path:
     fig, ax = plt.subplots(figsize=(3.4, 2.1), dpi=300)
     bars = ax.bar(months, pounds, color="0.30", edgecolor="0.05", width=0.66)
     bars[2].set_color("0.08")  # peak month
-    for b, v in zip(bars, pounds):
+    for b, v in zip(bars, pounds, strict=True):
         ax.annotate(
             f"{v}",
             (b.get_x() + b.get_width() / 2, v),
@@ -521,18 +521,18 @@ def generate_all(output_dir: Path | str) -> list[Path]:
 
 
 __all__ = [
-    "harbor_scene",
-    "lighthouse_scene",
-    "redwoods_scene",
-    "lily_fields_scene",
+    "ad_bakery_logo",
+    "ad_festival_banner",
+    "ad_grocery_logo",
+    "ad_realty_logo",
     "baseball_scene",
     "crab_boat_scene",
-    "ad_bakery_logo",
-    "ad_realty_logo",
-    "ad_grocery_logo",
-    "ad_festival_banner",
-    "weather_chart",
-    "tide_chart",
     "crab_landings_chart",
     "generate_all",
+    "harbor_scene",
+    "lighthouse_scene",
+    "lily_fields_scene",
+    "redwoods_scene",
+    "tide_chart",
+    "weather_chart",
 ]

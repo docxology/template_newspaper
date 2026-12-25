@@ -91,14 +91,14 @@ is not superseded by generic P4 layout acceptance. Both requests remain unchecke
 Run these probes from the standalone project root in the prepared project
 environment; `newspaper` is the current package, not a `src` compatibility import.
 
-- [ ] `WFZ-20261110-01` · P1 · Minor · Reject an invalid enabled spot color rather than silently rendering without it.
+- [x] `WFZ-20261110-01` · P1 · Minor · Reject an invalid enabled spot color rather than silently rendering without it. Resolved by bcddd6f (closes #28); regression coverage in `tests/test_config.py`.
   - Outcome: `render.spot_color: true` with malformed `render.spot_hex` fails loading or rendering with an actionable `spot_hex` configuration error. Valid hex still creates a ReportLab color; disabled spot color still returns `None`.
   - Evidence: `src/newspaper/config.py:107-117` catches every `HexColor` error and returns `None`; `src/newspaper/engine.py` consumes that value. The immutable review preserves the original line evidence.
   - Acceptance: `python -I -c 'from newspaper.config import NewspaperConfig; NewspaperConfig(spot_color=True, spot_hex="not-a-color").spot()'` must fail specifically for `spot_hex`, not an import or preparation error.
   - Paired control: `python -I -c 'from newspaper.config import NewspaperConfig; assert NewspaperConfig(spot_color=True, spot_hex="#9E1B32").spot() is not None; assert NewspaperConfig(spot_color=False, spot_hex="not-a-color").spot() is None'` must succeed.
   - Dependencies/constraints: existing PyYAML/ReportLab only; preserve disabled-spot behavior and deterministic rendering defaults. Proving artifact: a regression that rejects malformed enabled colors alongside the valid/disabled controls; generic render success cannot close the request.
 
-- [ ] `WFZ-20261110-02` · P1 · Minor · Parse render booleans strictly rather than truthiness-coercing quoted strings.
+- [x] `WFZ-20261110-02` · P1 · Minor · Parse render booleans strictly rather than truthiness-coercing quoted strings. Resolved by bcddd6f (closes #29); regression coverage in `tests/test_config.py`.
   - Outcome: actual YAML booleans retain their values; non-boolean `draft_grid` or `spot_color` values raise a clear `ValueError`.
   - Evidence: `src/newspaper/config.py:102-103` applies `bool(...)` to YAML values, so `"false"` becomes `True`.
   - Acceptance / negative control: `python -I -c 'from newspaper.config import NewspaperConfig; NewspaperConfig.from_dict({"render": {"spot_color": "false"}})'` must fail for the invalid field/value; repeat for `draft_grid`.

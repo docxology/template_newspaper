@@ -116,7 +116,7 @@ class ColumnGrid:
     def gutter_centers(self) -> list[float]:
         """X positions of the centre of each interior gutter (rule positions).
 
-        A grid of *n* columns has *n − 1* interior gutters; a single-column
+        A grid of *n* columns has *n - 1* interior gutters; a single-column
         grid returns an empty list.
         """
         centers: list[float] = []

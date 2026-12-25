@@ -18,8 +18,9 @@ python scripts/10_generate_figures.py
 python scripts/20_render_newspaper.py
 ```
 
-The renderer exits nonzero on overset by default. The `--allow-overset`
-option reports overset as a warning.
+The renderer exits nonzero on overset, structural layout issues, or missing and
+unreadable images by default. `--allow-overset`, `--allow-layout-issues`, and
+`--allow-missing-images` downgrade each to a warning.
 
 See the [build guide](../quickstart.md) for standalone setup, and the [manuscript guide](../manuscript/README.md)
 for using the Template renderer.

@@ -24,6 +24,7 @@ from .geometry import ColumnGrid, PageGeometry
 from .typography import INK, MUTED, Fonts
 
 FOLIO_HEIGHT = 26.0
+_DRAFT_GRID_COLOR = Color(0.85, 0.2, 0.2)
 
 
 def _rule(c: Canvas, x1: float, y: float, x2: float, width: float, color: Color = INK) -> None:
@@ -48,7 +49,7 @@ def _draw_top(c: Canvas, flowable: object, x: float, top_y: float, width: float)
 
     Returns the height consumed.
     """
-    w, h = flowable.wrapOn(c, width, 100_000)  # type: ignore[attr-defined]
+    _, h = flowable.wrapOn(c, width, 100_000)  # type: ignore[attr-defined]
     flowable.drawOn(c, x, top_y - h)  # type: ignore[attr-defined]
     return float(h)
 
@@ -256,7 +257,7 @@ def draw_lead_headline(
     return consumed
 
 
-def draw_draft_grid(c: Canvas, frames: list[Frame], color: Color = Color(0.85, 0.2, 0.2)) -> None:  # pragma: no cover
+def draw_draft_grid(c: Canvas, frames: list[Frame], color: Color = _DRAFT_GRID_COLOR) -> None:  # pragma: no cover
     """Debug overlay: outline each frame."""
     c.saveState()
     c.setStrokeColor(color)
@@ -268,11 +269,11 @@ def draw_draft_grid(c: Canvas, frames: list[Frame], color: Color = Color(0.85, 0
 
 __all__ = [
     "FOLIO_HEIGHT",
+    "LEAD_MIN_DESCENDER_CLEARANCE",
+    "draw_column_rules",
+    "draw_draft_grid",
+    "draw_folio",
+    "draw_lead_headline",
     "draw_nameplate",
     "draw_section_band",
-    "draw_folio",
-    "draw_column_rules",
-    "draw_lead_headline",
-    "draw_draft_grid",
-    "LEAD_MIN_DESCENDER_CLEARANCE",
 ]

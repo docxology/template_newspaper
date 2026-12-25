@@ -30,11 +30,12 @@ class RenderResult:
     oversets: dict[int, int] = field(default_factory=dict)
     layout_issues: dict[int, tuple[str, ...]] = field(default_factory=dict)
     layout_audit: dict[int, dict[str, object]] = field(default_factory=dict)
+    missing_images: dict[int, tuple[str, ...]] = field(default_factory=dict)
 
     @property
     def all_pages_fit(self) -> bool:
         """Process all pages fit."""
-        return not self.oversets and not self.layout_issues
+        return not self.oversets and not self.layout_issues and not self.missing_images
 
     def to_dict(self, *, relative_to: Path | None = None) -> dict[str, object]:
         """Serialize this object to a portable plain dictionary.
@@ -57,6 +58,7 @@ class RenderResult:
             "oversets": {str(k): v for k, v in self.oversets.items()},
             "layout_issues": {str(k): list(v) for k, v in self.layout_issues.items()},
             "layout_audit": {str(k): v for k, v in self.layout_audit.items()},
+            "missing_images": {str(k): list(v) for k, v in self.missing_images.items()},
         }
 
 
@@ -93,6 +95,7 @@ def render_edition(
     oversets: dict[int, int] = {}
     layout_issues: dict[int, tuple[str, ...]] = {}
     layout_audit: dict[int, dict[str, object]] = {}
+    missing_images: dict[int, tuple[str, ...]] = {}
     for page in edition.pages:
         # White page ground (newsprint stays paper-white in this template).
         c.setFillColor(white)
@@ -102,6 +105,8 @@ def render_edition(
             oversets[page.number] = result.overset_flowables
         if result.layout_issues:
             layout_issues[page.number] = result.layout_issues
+        if result.missing_images:
+            missing_images[page.number] = result.missing_images
         layout_audit[page.number] = result.layout_audit
         c.showPage()
 
@@ -112,6 +117,7 @@ def render_edition(
         oversets=oversets,
         layout_issues=layout_issues,
         layout_audit=layout_audit,
+        missing_images=missing_images,
     )
 
 
@@ -131,4 +137,4 @@ def build_and_render(
     return render_edition(edition, config, project_root=project_root, output_path=Path(output_path))
 
 
-__all__ = ["RenderResult", "render_edition", "build_and_render"]
+__all__ = ["RenderResult", "build_and_render", "render_edition"]

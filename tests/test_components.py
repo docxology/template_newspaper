@@ -122,33 +122,40 @@ def test_resolve_image_path_relative_missing(tmp_path: Path) -> None:
 def test_figure_flowables_missing_image_uses_placeholder(styles: StyleSheet1, tmp_path: Path) -> None:
     """A figure referencing a missing image path renders a placeholder, not an error."""
     fig = Figure(path="missing/photo.png", caption="A photo", credit="Staff", height=100)
-    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path)
+    missing: list[str] = []
+    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path, missing_images=missing)
     assert len(items) > 0
+    assert missing == ["missing/photo.png"]
 
 
 def test_figure_flowables_valid_image_preserves_aspect_ratio(styles: StyleSheet1, tmp_path: Path) -> None:
     image = tmp_path / "photo.png"
     PILImage.new("RGB", (80, 40), color=(200, 180, 140)).save(image)
     fig = Figure(path="photo.png", caption="A photo", credit="Staff", height=100)
+    missing: list[str] = []
 
-    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path)
+    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path, missing_images=missing)
 
     assert isinstance(items[0], Image)
     assert items[0].drawWidth == 200.0
     assert items[0].drawHeight == 100.0
+    assert missing == []
 
 
 def test_figure_flowables_corrupt_image_uses_placeholder(styles: StyleSheet1, tmp_path: Path) -> None:
     image = tmp_path / "corrupt.png"
     image.write_bytes(b"NOT A VALID IMAGE FILE")
     # Exercise ReportLab's real lazy decoder and establish the expected failure.
+    decoded = Image(str(image))
     with pytest.raises(OSError):
-        Image(str(image)).imageWidth
+        _ = decoded.imageWidth
     fig = Figure(path="corrupt.png", caption="A photo", credit="Staff", height=100)
+    missing: list[str] = []
 
-    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path)
+    items = figure_flowables(fig, width=200.0, styles=styles, project_root=tmp_path, missing_images=missing)
 
     assert isinstance(items[0], Table)
+    assert missing == ["corrupt.png"]
 
 
 def test_figure_flowables_preserves_reportlab_memory_refusal(styles: StyleSheet1, tmp_path: Path) -> None:

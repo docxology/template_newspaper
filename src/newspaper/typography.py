@@ -23,7 +23,7 @@ from reportlab.lib.colors import Color
 from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
 from reportlab.lib.styles import ParagraphStyle, StyleSheet1
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont, TTFError
+from reportlab.pdfbase.ttfonts import TTFError, TTFont
 
 # Ink that is not quite pure black reads as newsprint rather than laser toner.
 INK = Color(0.08, 0.08, 0.09)
@@ -456,4 +456,4 @@ def build_stylesheet(fonts: Fonts) -> StyleSheet1:
     return ss
 
 
-__all__ = ["Fonts", "INK", "RULE_INK", "MUTED", "register_fonts", "build_stylesheet"]
+__all__ = ["INK", "MUTED", "RULE_INK", "Fonts", "build_stylesheet", "register_fonts"]

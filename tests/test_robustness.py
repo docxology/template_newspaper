@@ -15,7 +15,6 @@ from newspaper.content import Ad, Block, Box, Edition, Figure, Page, Story, _par
 from newspaper.engine import render_edition
 from newspaper.typography import build_stylesheet, register_fonts
 
-
 # --- C1: over-tall boxes are detected, not silently shrunk -------------------
 
 
@@ -98,7 +97,8 @@ def test_ad_flowables_minimal(tmp_path) -> None:
 
 def test_ad_flowables_with_missing_graphic(tmp_path) -> None:
     """An ad referencing a non-existent graphic path skips the image silently
-    (covers the 393->406 branch where _resolve returns None)."""
+    (covers the 393->406 branch where _resolve returns None) and records the
+    missing asset for the render gate."""
     fonts = register_fonts()
     styles = build_stylesheet(fonts)
     ad = Ad(
@@ -108,8 +108,10 @@ def test_ad_flowables_with_missing_graphic(tmp_path) -> None:
         contact="555-0001",
         border="box",
     )
-    items = ad_flowables(ad, styles, fonts, width=200.0, project_root=tmp_path)
+    missing: list[str] = []
+    items = ad_flowables(ad, styles, fonts, width=200.0, project_root=tmp_path, missing_images=missing)
     assert len(items) >= 1
+    assert missing == ["missing/logo.png"]
 
 
 def test_ad_flowables_with_real_graphic(tmp_path) -> None:
@@ -136,10 +138,8 @@ def test_ad_flowables_with_real_graphic(tmp_path) -> None:
 
 
 def test_ad_flowables_with_corrupt_graphic(tmp_path) -> None:
-    """An ad graphic that exists but fails to load is silently skipped (403-404).
-
-    The ad renders without the image rather than crashing.
-    """
+    """An ad graphic that exists but fails to load falls back gracefully and
+    records the unreadable asset for the render gate."""
     corrupt_path = tmp_path / "corrupt.png"
     corrupt_path.write_bytes(b"NOT A VALID IMAGE FILE AT ALL")
 
@@ -153,6 +153,8 @@ def test_ad_flowables_with_corrupt_graphic(tmp_path) -> None:
         contact="555-0099",
         border="box",
     )
+    missing: list[str] = []
     # Must not raise — falls back gracefully.
-    items = ad_flowables(ad, styles, fonts, width=200.0, project_root=tmp_path)
+    items = ad_flowables(ad, styles, fonts, width=200.0, project_root=tmp_path, missing_images=missing)
     assert len(items) >= 1
+    assert missing == [str(corrupt_path)]

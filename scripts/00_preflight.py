@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _bootstrap import get_logger, project_root, setup_paths  # noqa: E402
+from _bootstrap import get_logger, project_root, setup_paths
 
 setup_paths()
 logger = get_logger("newspaper.preflight")
@@ -23,6 +23,7 @@ def main() -> int:
     """CLI entry point."""
     root = project_root()
     try:
+        import matplotlib  # noqa: F401
         import PIL  # noqa: F401
         import reportlab  # noqa: F401
         import yaml  # noqa: F401

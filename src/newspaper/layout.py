@@ -39,6 +39,7 @@ class PageRender:
     overset_flowables: int
     layout_issues: tuple[str, ...] = ()
     layout_audit: dict[str, object] = field(default_factory=dict)
+    missing_images: tuple[str, ...] = ()
 
 
 def audit_column_layout(grid: ColumnGrid, top: float, bottom: float) -> tuple[str, ...]:
@@ -150,6 +151,7 @@ def _item_flowables(
     measure: float,
     project_root: Path,
     classified: bool = False,
+    missing_images: list[str] | None = None,
 ) -> list[Flowable]:
     """Dispatch an edition item to the appropriate flowable builder.
 
@@ -159,9 +161,23 @@ def _item_flowables(
     ``display`` retain their border on classified pages.
     """
     if isinstance(item, Story):
-        return story_flowables(item, styles, fonts, measure=measure, project_root=project_root)
+        return story_flowables(
+            item,
+            styles,
+            fonts,
+            measure=measure,
+            project_root=project_root,
+            missing_images=missing_images,
+        )
     if isinstance(item, Ad):
-        return ad_flowables(item, styles, fonts, width=measure, project_root=project_root)
+        return ad_flowables(
+            item,
+            styles,
+            fonts,
+            width=measure,
+            project_root=project_root,
+            missing_images=missing_images,
+        )
     if isinstance(item, Box):
         # On a classified page, categories flow densely and unboxed; a "display"
         # box is a boxed house/display ad that keeps its border for variety.
@@ -173,7 +189,7 @@ def _item_flowables(
     # Figure
     from .components import figure_flowables
 
-    return figure_flowables(item, measure, styles, project_root)
+    return figure_flowables(item, measure, styles, project_root, missing_images=missing_images)
 
 
 def render_page(
@@ -252,11 +268,19 @@ def render_page(
 
     # --- flow content ------------------------------------------------------
     overset = 0
+    missing_images: list[str] = []
     if rail_frame is not None:
         rail_flowables: list[Flowable] = []
         for rail_item in page.rail_items:
             rail_flowables.extend(
-                _item_flowables(rail_item, styles, fonts, measure=rail_frame.width, project_root=project_root)
+                _item_flowables(
+                    rail_item,
+                    styles,
+                    fonts,
+                    measure=rail_frame.width,
+                    project_root=project_root,
+                    missing_images=missing_images,
+                )
             )
         overset += _flow(c, [rail_frame], rail_flowables)
 
@@ -270,6 +294,7 @@ def render_page(
                 measure=main_grid.column_width,
                 project_root=project_root,
                 include_headline=False,
+                missing_images=missing_images,
             )
         )
     is_classified = page.template == "classified"
@@ -282,6 +307,7 @@ def render_page(
                 measure=main_grid.column_width,
                 project_root=project_root,
                 classified=is_classified,
+                missing_images=missing_images,
             )
         )
     overset += _flow(c, main_frames, main_flowables)
@@ -291,6 +317,7 @@ def render_page(
         overset_flowables=overset,
         layout_issues=layout_issues,
         layout_audit=layout_audit,
+        missing_images=tuple(missing_images),
     )
 
 

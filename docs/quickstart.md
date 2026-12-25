@@ -49,12 +49,13 @@ descriptive `manuscript/`.
 ## Tests & checks
 
 ```bash
-python -m pytest                  # full suite
-python -m pytest --cov=newspaper  # ~99% branch coverage (gate: 90%)
-mypy src/newspaper                # clean
-ruff check src scripts tests      # clean
+.venv/bin/python -m pytest                  # full suite
+.venv/bin/python -m pytest --cov=newspaper  # ~99% branch coverage (gate: 90%)
+.venv/bin/python -m mypy src/newspaper      # clean
+.venv/bin/python -m ruff check src scripts tests  # clean
 ```
 
-Ruff and mypy require the monorepo toolchain or separate explicit preparation;
-they are not declared by this project's `dev` extra. Standalone source tests
-retain the same 90% floor; do not infer visual acceptance from their exit status.
+Ruff and mypy require the prepared development environment or monorepo
+toolchain; they are not declared in this project's `dev` extra. Standalone
+source tests retain the same 90% floor; do not infer visual acceptance from
+their exit status.

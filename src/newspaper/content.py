@@ -35,6 +35,13 @@ VALID_BOX_KINDS: frozenset[str] = frozenset(
 )
 
 
+def _parse_bool(value: Any, key: str) -> bool:
+    """Accept only real YAML booleans; quoted strings like ``"false"`` fail loudly."""
+    if not isinstance(value, bool):
+        raise ValueError(f"{key} must be a boolean (true or false), got {value!r}")
+    return value
+
+
 @dataclass
 class Block:
     """One body element of a story: a paragraph, a subhead, or a pull quote."""
@@ -265,7 +272,7 @@ def _parse_story(raw: dict[str, Any]) -> Story:
         body=_parse_body(raw.get("body")),
         jump=str(raw.get("jump", "")),
         figure=_parse_figure(raw.get("figure")),
-        drop_cap=bool(raw.get("drop_cap", False)),
+        drop_cap=_parse_bool(raw.get("drop_cap", False), "drop_cap"),
     )
 
 
@@ -457,6 +464,10 @@ def load_edition(content_dir: Path | str) -> Edition:
 
 
 __all__ = [
+    "VALID_AD_BORDERS",
+    "VALID_BOX_KINDS",
+    "VALID_LEVELS",
+    "VALID_TEMPLATES",
     "Ad",
     "Block",
     "Box",
@@ -465,8 +476,4 @@ __all__ = [
     "Page",
     "Story",
     "load_edition",
-    "VALID_TEMPLATES",
-    "VALID_LEVELS",
-    "VALID_BOX_KINDS",
-    "VALID_AD_BORDERS",
 ]

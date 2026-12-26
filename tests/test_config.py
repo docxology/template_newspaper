@@ -85,9 +85,7 @@ def test_spot_disabled_ignores_invalid_hex() -> None:
 
 
 def test_from_dict_accepts_real_booleans() -> None:
-    cfg = NewspaperConfig.from_dict(
-        {"render": {"draft_grid": True, "spot_color": True, "spot_hex": "#9E1B32"}}
-    )
+    cfg = NewspaperConfig.from_dict({"render": {"draft_grid": True, "spot_color": True, "spot_hex": "#9E1B32"}})
     assert cfg.draft_grid is True
     assert cfg.spot_color is True
 

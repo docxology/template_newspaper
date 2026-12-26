@@ -254,5 +254,5 @@ Navigation links to in-tree documents (keeps them discoverable):
 
 Default CI builds this template's wheel and runs focused behavioral tests. Further
 hardening can add native PDF layout, overflow and accessible typography on additional platforms. The complete suites and native/provider acceptance remain opt-in;
-see [functional CI and hardening](../../../docs/development/ci.md) for commands
+see [functional CI and hardening](docs/verification.md) for commands
 and the evidence each lane establishes.

@@ -17,3 +17,7 @@
 See the project [README](../README.md) for the overview and the page roster.
 
 ![front page](front-page.png)
+
+## API reference
+
+- [API reference](api/README.md) and [generated module index](api/index.md).

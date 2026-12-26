@@ -384,9 +384,7 @@ def _parse_page(raw: dict[str, Any]) -> Page:
 
     rail_enabled = raw.get("rail_enabled", isinstance(raw.get("rail"), list))
     if not isinstance(rail_enabled, bool):
-        raise ValueError(
-            f"page {number}: 'rail_enabled' must be a boolean (true or false), got {rail_enabled!r}"
-        )
+        raise ValueError(f"page {number}: 'rail_enabled' must be a boolean (true or false), got {rail_enabled!r}")
 
     return Page(
         number=number,

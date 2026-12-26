@@ -28,6 +28,7 @@ def _parse_bool(value: Any, key: str) -> bool:
         raise ValueError(f"render.{key} must be a boolean (true or false), got {value!r}")
     return value
 
+
 _KNOWN_RENDER_KEYS: frozenset[str] = frozenset(
     {
         "output_basename",

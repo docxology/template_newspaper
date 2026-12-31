@@ -52,8 +52,9 @@ number: 1                  # page number (prints in the folio)
 section: "A"               # section letter (folio: A1, A2, ...)
 department: "Front Page"   # printed in the section banner (inside pages)
 template: "front"          # front | standard | opinion | feature | classified
-columns: 4                 # number of MAIN columns (rail is extra)
+columns: 4                 # number of MAIN columns (rail is extra); omitted → render.columns_default
 rail_enabled: true         # optional; usually implied by presence of `rail:`
+                           # false with a non-empty `rail:` list is a load-time error
 
 rail:                      # optional — items for the narrow left rail
   - { box: index, ... }

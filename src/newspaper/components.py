@@ -176,7 +176,7 @@ def figure_flowables(
             img.drawWidth = width
             img.drawHeight = float(img.imageHeight) * scale
             out.append(img)
-        except (OSError, ValueError):
+        except OSError, ValueError:
             # Decoder and file errors use the documented missing-photo fallback.
             resolved = None
     if resolved is None:
@@ -468,7 +468,7 @@ def ad_flowables(
                 inner.append(img)
                 inner.append(Spacer(1, 4))
                 loaded = True
-            except (OSError, TypeError, ValueError, ZeroDivisionError):
+            except OSError, TypeError, ValueError, ZeroDivisionError:
                 pass
         if not loaded and missing_images is not None:
             missing_images.append(ad.graphic)

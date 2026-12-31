@@ -5,10 +5,14 @@ repository, concept and version DOIs, and declared publication destinations.
 The [example configuration](manuscript/config.yaml.example) provides placeholders
 for forks. Citation sidecars remain in the project root.
 
-The checked-out manuscript targets version 2.0.0 and records it as unreleased.
-The [versioned Zenodo manuscript](https://zenodo.org/records/20932039) is
-version 1.0.2, which is also the version in [CITATION.cff](../CITATION.cff).
-The concept DOI identifies the record across deposit versions. The
+The checked-out manuscript, [CITATION.cff](../CITATION.cff),
+[codemeta.json](../codemeta.json) and [.zenodo.json](../.zenodo.json)
+describe the intended version 2.0.0. It is unreleased. CodeMeta’s
+`dateModified` records the version alignment. Leave `date-released` out of
+the citation until publication.
+
+The [archived Zenodo manuscript](https://zenodo.org/records/20932039) remains
+version 1.0.2. The concept DOI identifies the record across deposit versions. The
 [GitHub releases](https://github.com/docxology/template_newspaper/releases)
 track software releases separately and include v1.0.3. Treat the configured
 publication destinations as recorded links for the archived release. Check

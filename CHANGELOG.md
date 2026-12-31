@@ -6,7 +6,12 @@ All notable changes to `template_newspaper` are documented here. The format foll
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-26
+### Fixed
+
+- Align the citation and deposit metadata with the intended version and omit the release date until publication.
+- Link to the upstream platform guides and exemplar roster from a standalone checkout.
+
+## [2.0.0] - Unreleased
 
 ### Added
 

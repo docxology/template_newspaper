@@ -75,6 +75,8 @@ def build_layout_audit(
     the manually drawn headline/deck pair.
     """
     issues = list(audit_column_layout(grid, top, bottom))
+    if page.rail_items and not has_rail:
+        issues.append("rail items are present but rail_enabled is false")
     if page.lead is not None and F.LEAD_HEAD_GAP < F.LEAD_MIN_DESCENDER_CLEARANCE:
         issues.append("lead descender clearance is below the configured minimum")
     return {
@@ -204,7 +206,7 @@ def render_page(
     spot: object | None = None,
 ) -> PageRender:
     """Draw furniture and flow all content for a single page."""
-    cols = page.columns or config.columns_default
+    cols = page.columns if page.columns is not None else config.columns_default
     gutter = config.gutter_points
     body_bottom = geom.content_bottom + F.FOLIO_HEIGHT + 6
 

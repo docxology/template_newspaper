@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import yaml
 
@@ -47,6 +49,15 @@ def test_page_validates_template_and_columns() -> None:
         Page(number=1, columns=0)
     with pytest.raises(ValueError, match="page number"):
         Page(number=0)
+
+
+def test_page_preserves_omitted_columns_and_rejects_disabled_rail_items() -> None:
+    assert Page(number=1).columns is None
+    assert Page(number=1, columns=None).columns is None
+    assert Page(number=1, columns=3).columns == 3
+    assert Page(number=1, rail=False, rail_items=[]).rail_items == []
+    with pytest.raises(ValueError, match="rail_enabled"):
+        Page(number=1, rail=False, rail_items=[Box(kind="index", title="Inside")])
 
 
 def test_edition_rejects_duplicate_page_numbers() -> None:
@@ -282,6 +293,34 @@ def test_parse_page_rail_enabled_false() -> None:
     assert page.rail is False
 
 
+def test_parse_page_preserves_omitted_columns_until_edition_default() -> None:
+    omitted = _parse_page({"number": 1, "main": []})
+    explicit = _parse_page({"number": 1, "columns": 3, "main": []})
+    assert omitted.columns is None
+    assert explicit.columns == 3
+    with pytest.raises(ValueError, match="columns"):
+        _parse_page({"number": 1, "columns": None, "main": []})
+    with pytest.raises(ValueError, match="columns"):
+        _parse_page({"number": 1, "columns": True, "main": []})
+    with pytest.raises(ValueError, match="columns"):
+        _parse_page({"number": 1, "columns": "many", "main": []})
+
+
+def test_parse_page_rejects_rail_items_when_rail_disabled() -> None:
+    with pytest.raises(ValueError, match="rail_enabled"):
+        _parse_page(
+            {
+                "number": 2,
+                "rail_enabled": False,
+                "rail": [{"box": "index", "title": "Inside", "items": ["A · 2"]}],
+                "main": [],
+            }
+        )
+    empty = _parse_page({"number": 2, "rail_enabled": False, "rail": [], "main": []})
+    assert empty.rail is False
+    assert empty.rail_items == []
+
+
 def test_parse_page_rejects_non_bool_rail_enabled() -> None:
     """A quoted YAML string must not be truthiness-coerced into an enabled rail."""
     with pytest.raises(ValueError, match="rail_enabled"):
@@ -424,3 +463,38 @@ def test_load_edition_non_dict_page_raises(tmp_path) -> None:
     (pages_dir / "p1.yaml").write_text("- not\n- a\n- dict\n", encoding="utf-8")
     with pytest.raises(ValueError, match="mapping"):
         load_edition(tmp_path)
+
+
+def _write_minimal_content(tmp_path: Path, page_yaml: str) -> Path:
+    content = tmp_path
+    content.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "masthead": {"nameplate": "X", "city": "Y", "state": "Z", "date": "D"},
+        "pages": ["p1.yaml"],
+    }
+    (content / "edition.yaml").write_text(yaml.dump(manifest), encoding="utf-8")
+    pages_dir = content / "pages"
+    pages_dir.mkdir()
+    (pages_dir / "p1.yaml").write_text(page_yaml, encoding="utf-8")
+    return content
+
+
+def test_yaml_loading_preserves_omitted_and_explicit_columns(tmp_path) -> None:
+    omitted_dir = _write_minimal_content(tmp_path / "omitted", "number: 1\nmain: []\n")
+    explicit_dir = _write_minimal_content(tmp_path / "explicit", "number: 1\ncolumns: 3\nmain: []\n")
+
+    omitted = load_edition(omitted_dir)
+    explicit = load_edition(explicit_dir)
+
+    assert omitted.pages[0].columns is None
+    assert explicit.pages[0].columns == 3
+
+
+def test_yaml_loading_rejects_rail_items_when_rail_disabled(tmp_path) -> None:
+    content = _write_minimal_content(
+        tmp_path,
+        "number: 1\nrail_enabled: false\nrail:\n  - box: index\n    title: Inside\n    items: ['A 2']\nmain: []\n",
+    )
+
+    with pytest.raises(ValueError, match="rail_enabled"):
+        load_edition(content)

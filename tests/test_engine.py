@@ -215,3 +215,30 @@ def test_zero_page_edition_reports_zero(tmp_path) -> None:
     result = render_edition(edition, NewspaperConfig(), project_root=tmp_path, output_path=out)
     assert result.page_count == 0
     assert result.all_pages_fit
+
+
+def test_omitted_columns_uses_edition_columns_default(tmp_path) -> None:
+    pages = [
+        Page(
+            number=1,
+            template="standard",
+            main_items=[Story(headline="Omitted", body=[Block("p", "Body.")])],
+        ),
+        Page(
+            number=2,
+            template="standard",
+            columns=3,
+            main_items=[Story(headline="Explicit", body=[Block("p", "Body.")])],
+        ),
+    ]
+    edition = Edition(nameplate="Test Times", city="Nowhere", state="CA", date="Today", pages=pages)
+    out = tmp_path / "columns.pdf"
+    result = render_edition(
+        edition,
+        NewspaperConfig(columns_default=2),
+        project_root=tmp_path,
+        output_path=out,
+    )
+    audit = result.to_dict()["layout_audit"]
+    assert audit["1"]["main_columns"] == 2
+    assert audit["2"]["main_columns"] == 3

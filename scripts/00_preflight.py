@@ -28,7 +28,9 @@ def main() -> int:
         import reportlab  # noqa: F401
         import yaml  # noqa: F401
     except Exception as exc:  # pragma: no cover - environment failure
-        logger.error("Missing rendering dependency: %s", exc)
+        message = f"Missing rendering dependency: {exc}"
+        logger.error("%s", message)
+        print(message, file=sys.stderr)
         return 1
 
     content_dir = root / "content"
